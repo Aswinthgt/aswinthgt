@@ -1,4 +1,5 @@
-import { Directive, ElementRef, inject, OnInit, OnDestroy } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Directive, ElementRef, inject, OnInit, OnDestroy, PLATFORM_ID } from '@angular/core';
 
 @Directive({
     selector: '[appScrollReveal]',
@@ -6,9 +7,14 @@ import { Directive, ElementRef, inject, OnInit, OnDestroy } from '@angular/core'
 })
 export class ScrollRevealDirective implements OnInit, OnDestroy {
     private el = inject(ElementRef);
+    private platformId = inject(PLATFORM_ID);
     private observer: IntersectionObserver | undefined;
 
     ngOnInit() {
+        if (!isPlatformBrowser(this.platformId) || typeof IntersectionObserver === 'undefined') {
+            return;
+        }
+
         // FAIL-SAFE: Only hide if we are about to observe.
         // Prevent initial animation (Fade Out) by disabling transition temporarily.
         if (this.el.nativeElement.classList.contains('scroll-reveal-item')) {
@@ -27,16 +33,6 @@ export class ScrollRevealDirective implements OnInit, OnDestroy {
                 if (entry.isIntersecting) {
                     this.el.nativeElement.classList.add('in-view');
                     this.el.nativeElement.classList.remove('sr-hidden');
-                } else {
-                    // Start fresh if user scrolls back up (optional, matches "Selected Work" usually if they want replay)
-                    // The Portfolio CSS implies transition on 'in-view'. 
-                    // If we remove it, it animates out.
-                    this.el.nativeElement.classList.remove('in-view');
-
-                    // Re-add hidden state only for global items to reset animation
-                    if (this.el.nativeElement.classList.contains('scroll-reveal-item')) {
-                        this.el.nativeElement.classList.add('sr-hidden');
-                    }
                 }
             });
         }, {

@@ -39,19 +39,35 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.metaService.updateSEO({});
     if (isPlatformBrowser(this.platformId)) {
       gsap.registerPlugin(ScrollTrigger);
-      AOS.init({
-        duration: 1200,
-        easing: 'ease-out-cubic',
-        once: false,
-        mirror: true,
-        disable: false // Ensure enabled on all devices
-      });
     }
   }
 
   ngAfterViewInit(): void {
     this.commonservice.rootElement = this.rootElement()
     this.commonservice.setTheme()
+
+    if (isPlatformBrowser(this.platformId)) {
+      const isAutomatedOrReducedMotion =
+        navigator.webdriver ||
+        /bot|crawl|spider|slurp|headless|lighthouse|gtmetrix|pagespeed|gptbot|chatgpt|claudebot|anthropic|perplexity|bytespider|ccbot|facebookexternalhit|linkedinbot|whatsapp|twitterbot|slackbot/i.test(
+          navigator.userAgent
+        ) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!isAutomatedOrReducedMotion) {
+        requestAnimationFrame(() => {
+          document.documentElement.classList.add('aos-ready');
+          AOS.init({
+            duration: 600,
+            easing: 'ease-out-cubic',
+            once: true,
+            mirror: false,
+            disable: false
+          });
+          AOS.refreshHard();
+        });
+      }
+    }
   }
 
 }
