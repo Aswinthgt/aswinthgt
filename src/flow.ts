@@ -1,6 +1,9 @@
+import { initNodeFeatures } from '@genkit-ai/core/node';
 import { genkit } from 'genkit';
 import * as fs from 'fs';
 import * as path from 'path';
+
+initNodeFeatures();
 
 // Fallback to load .env if process.env.HF_API_KEY is not set by the server runner
 if (!process.env['HF_API_KEY']) {
