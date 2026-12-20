@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatRippleModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { PortfolioData } from '../../models/models';
@@ -8,6 +8,7 @@ import { PortfolioData } from '../../models/models';
   standalone: true,
   imports: [MatRippleModule, MatIconModule],
   templateUrl: './portfolio.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./portfolio.component.scss']
 })
 export class PortfolioComponent implements OnInit {

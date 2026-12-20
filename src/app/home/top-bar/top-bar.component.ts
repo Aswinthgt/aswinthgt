@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, HostListener, HostBinding, ElementRef } from '@angular/core';
+import { Component, OnInit, inject, HostListener, HostBinding, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { MatRippleModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -11,6 +11,7 @@ import { gallery } from '../shared/static';
   standalone: true,
   imports: [MatRippleModule, MatIconModule],
   templateUrl: './top-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './top-bar.component.scss'
 })
 export class TopBarComponent implements OnInit {

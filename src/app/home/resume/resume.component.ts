@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatRippleModule } from '@angular/material/core';
 import { NgClass } from '@angular/common';
@@ -12,6 +12,7 @@ import { CommonService } from '../shared/commonService/common.service';
   standalone: true,
   imports: [MatIconModule, MatRippleModule, NgClass, MatProgressSpinnerModule],
   templateUrl: './resume.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './resume.component.scss'
 })
 export class ResumeComponent {
