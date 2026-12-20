@@ -56,7 +56,7 @@ const openRouterModel = ai.defineModel({
       'X-Title': 'Aswinth Portfolio AI'
     },
     body: JSON.stringify({
-      model: 'cohere/north-mini-code:free',
+      model: 'nvidia/nemotron-3.5-super-vl:free',
       messages,
     }),
   });
