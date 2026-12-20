@@ -34,7 +34,7 @@ if (!process.env['HF_API_KEY']) {
 const ai = genkit({});
 
 const openRouterModel = ai.defineModel({
-  name: 'openrouter/hy3',
+  name: 'nvidia/nemotron-3.5-super-vl:free',
 }, async (request) => {
   const apiKey = process.env['HF_API_KEY'];
   
