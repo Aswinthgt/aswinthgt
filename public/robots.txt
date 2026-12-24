@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://personal.agtforge.in/sitemap.xml
+Sitemap: https://agtforge.in/sitemap.xml
