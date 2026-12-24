@@ -16,8 +16,8 @@ export class SeoService {
     const metaContent: MetaContent = {
       title: 'Aswinth GT | AI & Full-Stack Software Engineer',
       description: 'Full-Stack & AI Engineer building scalable web apps and AI systems with Angular, Next.js, React, Node.js, Python, FastAPI, LangChain, Genkit, Docker & Kubernetes.',
-      image: 'https://personal.agtforge.in/images/profile-light.png',
-      url: 'https://personal.agtforge.in/',
+      image: 'https://agtforge.in/images/profile-light.png',
+      url: 'https://agtforge.in/',
       keyWords: 'Aswinth GT, Aswinth, Portfolio, AI Developer, Full Stack Developer, Software Development Engineer, Angular, Next.js, React, Vue.js, TypeScript, Node.js, Express.js, Python, FastAPI, Django REST, .NET, MongoDB, PostgreSQL, pgvector, Machine Learning, Generative AI, AI Agents, MCP, Model Context Protocol, Hermes Agent, LangChain, Firebase Genkit, Hugging Face, PyTorch, Transformers, PEFT LoRA, Fine-Tuning LLMs, Docker, Kubernetes, Azure DevOps, CI/CD, SonarQube, Cypress, Auth0, OAuth, SEO',
       author: 'Aswinth GT',
       ...content

@@ -11,7 +11,7 @@ IDENTITY
 Name: Aswinth GT  
 Role: Software Development Engineer / Full-Stack Developer  
 Location: India (Kochi, Kerala)  
-Portfolio: https://personal.agtforge.in/  
+Portfolio: https://agtforge.in/  
 GitHub: https://github.com/Aswinthgt  
 LinkedIn: https://www.linkedin.com/in/aswinth37/  
 

@@ -52,7 +52,7 @@ const openRouterModel = ai.defineModel({
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
-      'HTTP-Referer': 'https://personal.agtforge.in/',
+      'HTTP-Referer': 'https://agtforge.in/',
       'X-Title': 'Aswinth Portfolio AI'
     },
     body: JSON.stringify({
