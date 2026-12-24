@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Directive, inject, Inject, PLATFORM_ID, signal, WritableSignal, OnInit, OnDestroy } from '@angular/core';
+import { Directive, inject, PLATFORM_ID, signal, WritableSignal, OnInit, OnDestroy } from '@angular/core';
 import { CommonService } from '../../shared/commonService/common.service';
 
 @Directive({
@@ -9,57 +9,66 @@ export class ProfileHelperDirective implements OnInit, OnDestroy {
 
   commonService = inject(CommonService);
 
-  words: string[] = ['AI & Machine Learning', 'MEAN Stack Developer', 'PYTHON Developer', 'Web Technologies', 'Full Stack Developer', 'MERN Stack Developer'];
+  words: string[] = [
+    'AI & Machine Learning',
+    'MEAN Stack Developer',
+    'PYTHON Developer',
+    'Web Technologies',
+    'Full Stack Developer',
+    'MERN Stack Developer'
+  ];
+
+  activeIndex: WritableSignal<number> = signal(0);
+  leavingIndex: WritableSignal<number> = signal(-1);
   currentText: WritableSignal<string> = signal(this.words[0]);
-  private currentWordIndex = 0;
-  private charIndex = this.words[0].length;
-  private typingSpeed = 150; // in ms
-  private pauseBetweenWords = 1000; // in ms
-  
-  private intervalId: any;
-  private timeoutId: any;
-  
+
+  private intervalId: ReturnType<typeof setInterval> | undefined;
+  private clearLeavingTimeoutId: ReturnType<typeof setTimeout> | undefined;
   private plateformid = inject(PLATFORM_ID);
 
   ngOnInit() {
-    if (isPlatformBrowser(this.plateformid) && !navigator.webdriver) {
-      this.timeoutId = setTimeout(() => this.deleteWord(), this.pauseBetweenWords);
+    if (
+      isPlatformBrowser(this.plateformid) &&
+      !navigator.webdriver &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      this.intervalId = setInterval(() => {
+        this.rotateNextRole();
+      }, 2800);
     }
   }
 
-  startTypingAnimation() {
-    const wordLength = this.words[this.currentWordIndex].length;
+  rotateNextRole() {
+    const prev = this.activeIndex();
+    const next = (prev + 1) % this.words.length;
+    this.leavingIndex.set(prev);
+    this.activeIndex.set(next);
+    this.currentText.set(this.words[next]);
 
-    this.intervalId = setInterval(() => {
-      if (this.charIndex < wordLength) {
-        this.currentText.update((pre: string)=> pre + this.words[this.currentWordIndex][this.charIndex])
-        this.charIndex++;
-      } else {
-        clearInterval(this.intervalId);
-        this.timeoutId = setTimeout(() => this.deleteWord(), this.pauseBetweenWords);
-      }
-    }, this.typingSpeed);
+    if (this.clearLeavingTimeoutId) clearTimeout(this.clearLeavingTimeoutId);
+    this.clearLeavingTimeoutId = setTimeout(() => {
+      this.leavingIndex.set(-1);
+    }, 750);
   }
 
-  deleteWord() {
-    this.intervalId = setInterval(() => {
-      if (this.charIndex > 0) {
-        this.currentText.update((pre: string)=> pre.slice(0, -1))
-        this.charIndex--;
-      } else {
-        clearInterval(this.intervalId);
-        this.currentWordIndex = (this.currentWordIndex + 1) % this.words.length;
-        this.startTypingAnimation();
-      }
-    }, this.typingSpeed / 2);
+  selectRole(index: number) {
+    if (index === this.activeIndex()) return;
+    const prev = this.activeIndex();
+    this.leavingIndex.set(prev);
+    this.activeIndex.set(index);
+    this.currentText.set(this.words[index]);
+    if (this.clearLeavingTimeoutId) clearTimeout(this.clearLeavingTimeoutId);
+    this.clearLeavingTimeoutId = setTimeout(() => {
+      this.leavingIndex.set(-1);
+    }, 750);
   }
 
-  goTo(menu: "contact") {
-    this.commonService.scrollTo(menu)
+  goTo(menu: 'contact') {
+    this.commonService.scrollTo(menu);
   }
 
   ngOnDestroy() {
     if (this.intervalId) clearInterval(this.intervalId);
-    if (this.timeoutId) clearTimeout(this.timeoutId);
+    if (this.clearLeavingTimeoutId) clearTimeout(this.clearLeavingTimeoutId);
   }
 }

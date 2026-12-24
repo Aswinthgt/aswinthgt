@@ -277,66 +277,225 @@ html:not(.aos-ready) [data-aos] {
   transition: none !important;
 }
 
-/* --- Neo-Glassmorphism Global Utilities --- */
+/* --- 3D Spatial Glassmorphism Global Design System --- */
 
 .neo-section {
-    padding: 6rem 10%;
+    padding: 7rem 8%;
     position: relative;
-    z-index: 1;
+    z-index: 2;
+    perspective: 1600px;
 }
 
 @media screen and (max-width: 1024px) {
     .neo-section {
-        padding: 6rem 5%;
+        padding: 5.5rem 5%;
     }
 }
 
 @media screen and (max-width: 768px) {
     .neo-section {
-        padding: 3rem 5% 4rem 5%;
+        padding: 3.5rem 5% 4.5rem 5%;
     }
 }
 
 .neo-heading-wrapper {
     text-align: center;
-    margin-bottom: 4rem;
+    margin-bottom: 4.5rem;
+    position: relative;
 }
 
 .neo-gradient-text {
-    font-size: 3.5rem;
+    font-size: clamp(2.2rem, 4.4vw, 3.8rem);
     font-family: var(--font-primary);
     font-weight: 800;
+    letter-spacing: -0.03em;
     margin: 0;
-    line-height: 1.2;
-    background: linear-gradient(135deg, var(--highlight-color) 0%, #00d2ff 100%);
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--color) 0%, var(--highlight-color) 52%, #38bdf8 100%);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
     display: inline-block;
+    filter: drop-shadow(0 8px 24px rgba(var(--highlight-color-rgb), 0.22));
+    position: relative;
+
+    &::after {
+        content: '';
+        display: block;
+        width: 72px;
+        height: 4px;
+        margin: 1rem auto 0;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, var(--highlight-color), #38bdf8, transparent);
+        box-shadow: 0 0 18px rgba(var(--highlight-color-rgb), 0.55);
+    }
 }
 
 @media screen and (max-width: 768px) {
-    .neo-gradient-text {
-        font-size: 2.5rem;
-    }
     .neo-heading-wrapper {
-        margin-bottom: 2.5rem;
+        margin-bottom: 2.75rem;
     }
 }
 
+/* 3D Tilt Host & Dynamic Specular Glare */
+.tilt-3d-host {
+    transform-style: preserve-3d;
+    transition: box-shadow 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+                border-color 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tilt-3d-glare {
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 3;
+        opacity: var(--tilt-active, 0);
+        transition: opacity 0.35s ease;
+        background: radial-gradient(
+            420px circle at var(--mx, 50%) var(--my, 50%),
+            rgba(var(--highlight-color-rgb), 0.16),
+            rgba(56, 189, 248, 0.06) 35%,
+            transparent 70%
+        );
+    }
+}
+
+/* Spatial 3D Glass Card */
 .neo-glass-card {
     position: relative;
-    background: rgba(128, 128, 128, 0.05);
-    border: 1px solid rgba(128, 128, 128, 0.15);
-    border-radius: 24px;
+    background: linear-gradient(
+        145deg,
+        rgba(var(--card-background-color-rgb), 0.62) 0%,
+        rgba(var(--card-background-color-rgb), 0.34) 100%
+    );
+    border: 1px solid rgba(var(--highlight-color-rgb), 0.18);
+    border-top-color: rgba(255, 255, 255, 0.2);
+    border-radius: 28px;
     padding: 2.5rem;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(22px) saturate(155%);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+    box-shadow:
+        0 20px 50px -18px rgba(0, 0, 0, 0.42),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 1px 0 rgba(255, 255, 255, 0.16) inset;
+    transition: border-color 0.35s ease, box-shadow 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+                background 0.4s ease;
+    transform-style: preserve-3d;
 }
 
 .neo-glass-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 40px -10px rgba(0, 212, 255, 0.1);
-    border-color: rgba(0, 212, 255, 0.3);
+    border-color: rgba(var(--highlight-color-rgb), 0.42);
+    box-shadow:
+        0 32px 68px -18px rgba(0, 0, 0, 0.5),
+        0 0 36px -8px rgba(var(--highlight-color-rgb), 0.24),
+        0 1px 0 rgba(255, 255, 255, 0.24) inset;
+}
+
+/* Crisp light-mode 3D cards */
+[data-theme="latte"] .neo-glass-card,
+[data-theme="light"] .neo-glass-card,
+[data-theme$="-light"] .neo-glass-card {
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.56) 100%
+    );
+    border: 1px solid rgba(var(--highlight-color-rgb), 0.2);
+    border-top-color: rgba(255, 255, 255, 0.95);
+    box-shadow:
+        0 20px 44px -18px rgba(76, 79, 105, 0.18),
+        0 2px 6px rgba(76, 79, 105, 0.05),
+        0 1px 0 rgba(255, 255, 255, 0.95) inset;
+}
+
+[data-theme="latte"] .neo-glass-card:hover,
+[data-theme="light"] .neo-glass-card:hover,
+[data-theme$="-light"] .neo-glass-card:hover {
+    box-shadow:
+        0 30px 60px -16px rgba(var(--highlight-color-rgb), 0.22),
+        0 8px 20px rgba(76, 79, 105, 0.08),
+        0 1px 0 rgba(255, 255, 255, 1) inset;
+}
+
+.z-depth-1 {
+    transform: translateZ(18px);
+}
+
+.z-depth-2 {
+    transform: translateZ(32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tilt-3d-host,
+    .neo-glass-card {
+        transform: none !important;
+        transition: none !important;
+    }
+    .agt-glow-word i {
+        animation: none !important;
+    }
+}
+
+/* --- Terminal Wave Glowing Hero Title --- */
+.agt-glow-word {
+    display: inline-flex;
+    align-items: baseline;
+
+    i {
+        font-style: normal;
+        display: inline-block;
+        color: color-mix(in srgb, var(--highlight-color) 82%, var(--color));
+        animation: agtGlowWave 2.4s linear infinite;
+        animation-delay: calc(var(--i) * 0.08s);
+    }
+
+    .agt-space {
+        width: 0.28em;
+        animation: none;
+    }
+}
+
+@keyframes agtGlowWave {
+    0%, 34%, 100% {
+        color: color-mix(in srgb, var(--highlight-color) 82%, var(--color));
+        text-shadow:
+            0 0 12px rgba(var(--highlight-color-rgb), 0.25),
+            0 8px 24px rgba(var(--highlight-color-rgb), 0.16);
+        transform: translateY(0);
+    }
+    12% {
+        color: color-mix(in srgb, var(--highlight-color) 18%, #ffffff);
+        text-shadow:
+            0 0 18px rgba(var(--highlight-color-rgb), 0.92),
+            0 0 38px rgba(56, 189, 248, 0.55),
+            0 6px 26px rgba(var(--highlight-color-rgb), 0.45);
+        transform: translateY(-3px);
+    }
+}
+
+[data-theme="latte"] .agt-glow-word i,
+[data-theme="light"] .agt-glow-word i,
+[data-theme$="-light"] .agt-glow-word i {
+    animation-name: agtGlowWaveLight;
+}
+
+@keyframes agtGlowWaveLight {
+    0%, 34%, 100% {
+        color: color-mix(in srgb, var(--highlight-color) 75%, var(--color));
+        text-shadow: 0 4px 14px rgba(var(--highlight-color-rgb), 0.18);
+        transform: translateY(0);
+    }
+    12% {
+        color: var(--highlight-color);
+        text-shadow:
+            0 0 14px rgba(var(--highlight-color-rgb), 0.65),
+            0 0 28px rgba(56, 189, 248, 0.4);
+        transform: translateY(-3px);
+    }
 }

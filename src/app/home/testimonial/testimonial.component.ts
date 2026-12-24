@@ -1,10 +1,11 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { Tilt3dDirective } from '../directives/tilt-3d.directive';
 
 @Component({
   selector: 'app-testimonial',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatIconModule, Tilt3dDirective],
   templateUrl: './testimonial.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './testimonial.component.scss'

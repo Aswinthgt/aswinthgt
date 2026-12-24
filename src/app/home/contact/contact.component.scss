@@ -1,149 +1,190 @@
-/* Contact Redesign - Neo Glass Theme */
-
 .footer-split {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 4rem;
-  flex-wrap: wrap;
-  gap: 4rem;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 2rem;
+  align-items: stretch;
+  max-width: 1280px;
+  margin: 0 auto;
+  perspective: 1400px;
 }
 
 .cta-side {
-  flex: 1;
-  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.15rem;
+  padding: 3rem;
+  overflow: hidden;
+
+  .cta-glow {
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    bottom: -80px;
+    right: -70px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--highlight-color-rgb), 0.32), rgba(56, 189, 248, 0.14) 50%, transparent 74%);
+    filter: blur(28px);
+    pointer-events: none;
+  }
 }
 
 .cta-heading {
-  font-size: 5rem;
-  font-family: var(--font-primary);
-  font-weight: 800;
-  margin: 0 0 1.5rem 0;
-  line-height: 1.1;
-  letter-spacing: -2px;
-  background: linear-gradient(135deg, var(--highlight-color) 0%, #00d2ff 100%);
+  font-size: clamp(2.4rem, 4.2vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0;
+  background: linear-gradient(135deg, var(--color) 0%, var(--highlight-color) 60%, #38bdf8 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
-  display: inline-block;
+  filter: drop-shadow(0 10px 24px rgba(var(--highlight-color-rgb), 0.25));
 }
 
 .cta-sub {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   color: var(--secondary-color);
-  margin-bottom: 3rem;
+  margin: 0;
 }
 
 .social-row {
   display: flex;
-  gap: 1.5rem;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.6rem;
 }
 
 .social-icon {
-  font-size: 1.8rem;
-  color: var(--secondary-color);
-  transition: color 0.3s ease, transform 0.3s ease;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  color: var(--color);
+  background: linear-gradient(145deg, rgba(var(--card-background-color-rgb), 0.68), rgba(var(--card-background-color-rgb), 0.32));
+  border: 1px solid rgba(var(--highlight-color-rgb), 0.22);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   cursor: pointer;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, border-color 0.25s ease, box-shadow 0.32s ease, background 0.25s ease;
 
   &:hover {
-    color: var(--highlight-color);
-    transform: translateY(-5px);
+    transform: translateY(-6px) rotateZ(-4deg) scale(1.08);
+    color: var(--background-color);
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--highlight-color), #38bdf8);
+    box-shadow: 0 18px 32px -10px rgba(var(--highlight-color-rgb), 0.6);
   }
 }
 
 .links-side {
-  flex: 1;
-  min-width: 300px;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  justify-content: center;
+  gap: 1.35rem;
+  perspective: 1100px;
 }
 
 .contact-link {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
-  padding: 1.5rem 0;
+  gap: 1rem;
   width: 100%;
+  padding: 1.65rem 2rem;
+  border-radius: 24px;
+  text-align: left;
   cursor: pointer;
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-bottom-color: var(--highlight-color);
-    padding-left: 10px;
-  }
-}
-
-.label {
-  font-size: 1rem;
-  color: var(--secondary-color);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.value {
-  font-size: 1.2rem;
   color: var(--color);
-  font-weight: 500;
-}
 
-mat-icon {
-  color: var(--highlight-color);
-  transform: rotate(45deg);
+  .label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--highlight-color);
+    min-width: 82px;
+  }
+
+  .value {
+    flex: 1;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color);
+    word-break: break-word;
+  }
+
+  mat-icon {
+    font-size: 1.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--secondary-color);
+    transition: transform 0.3s ease, color 0.25s ease;
+  }
+
+  &:hover mat-icon {
+    color: var(--highlight-color);
+    transform: translate(3px, -3px);
+  }
 }
 
 .copyright {
   text-align: center;
-  font-size: 1rem;
-  color: var(--secondary-color);
-  opacity: 0.5;
+  margin-top: 3.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
   text-transform: lowercase;
-  letter-spacing: 2px;
-  margin-top: 2rem;
+  color: var(--secondary-color);
+  opacity: 0.8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
 }
 
-@media screen and (max-width: 768px) {
-  .cta-heading {
-    font-size: 3.5rem;
-  }
+.ai-credit {
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--secondary-color);
+  opacity: 0.85;
 
+  .credit-accent {
+    background: linear-gradient(135deg, var(--highlight-color), #38bdf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+  }
+}
+
+@media screen and (max-width: 900px) {
   .footer-split {
-    flex-direction: column;
-    gap: 3rem;
-    padding: 2rem;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
 
-  .contact-link {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto;
-    gap: 0.5rem 1rem;
-    width: 100%;
+  .cta-side {
+    padding: 2.25rem 1.75rem;
     align-items: center;
+    text-align: center;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  .contact-link {
+    flex-wrap: wrap;
+    padding: 1.25rem 1.35rem;
+    gap: 0.5rem;
 
     .label {
-      grid-area: 1 / 1 / 2 / 3;
+      min-width: auto;
       width: 100%;
-      text-align: left;
-    }
-
-    .value {
-      grid-area: 2 / 1 / 3 / 2;
-      font-size: 1.1rem;
-      white-space: normal;
-      overflow-wrap: break-word;
-      text-align: left;
-    }
-
-    mat-icon {
-      grid-area: 2 / 2 / 3 / 3;
-      align-self: center;
-      margin-left: 0;
     }
   }
 }

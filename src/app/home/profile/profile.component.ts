@@ -1,47 +1,51 @@
-import { Component, Inject, inject, PLATFORM_ID, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatRippleModule } from '@angular/material/core';
-
 import { MatIconModule } from '@angular/material/icon';
 
-import { CommonService } from '../shared/commonService/common.service';
-import { isPlatformBrowser } from '@angular/common';
 import { ProfileHelperDirective } from './profile_helper/profile-helper.directive';
-
+import { Tilt3dDirective } from '../directives/tilt-3d.directive';
+import { IconsComponent } from '../../icons/icons.component';
+import { SKILL_CATEGORIES } from '../shared/static';
+import { IconCard } from '../../models/models';
 
 @Component({
-    selector: 'app-profile',
-    standalone: true,
-    imports: [MatRippleModule, MatIconModule],
-    templateUrl: './profile.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './profile.component.scss'
+  selector: 'app-profile',
+  standalone: true,
+  imports: [MatRippleModule, MatIconModule, Tilt3dDirective, IconsComponent],
+  templateUrl: './profile.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './profile.component.scss',
 })
 export class ProfileComponent extends ProfileHelperDirective implements AfterViewInit {
-    @ViewChild('introVideo') introVideo!: ElementRef<HTMLVideoElement>;
-    isPlaying = false;
+  @ViewChild('introVideo') introVideo!: ElementRef<HTMLVideoElement>;
+  isPlaying = false;
 
-    ngAfterViewInit() {
-        // We now wait for the user to click "Play Intro" before playing
-    }
+  readonly allSkills: Array<IconCard> = SKILL_CATEGORIES.flatMap((cat) => cat.icons);
+  readonly topSkillsRow: Array<IconCard> = this.allSkills.slice(0, Math.ceil(this.allSkills.length / 2));
+  readonly bottomSkillsRow: Array<IconCard> = this.allSkills.slice(Math.ceil(this.allSkills.length / 2));
 
-    startExperience() {
-        if (this.isPlaying) return;
-        this.isPlaying = true;
-        
-        if (this.introVideo && this.introVideo.nativeElement) {
-            const video = this.introVideo.nativeElement;
-            video.muted = false; // Play with audio
-            video.play().catch(e => {
-                console.warn('Video play failed:', e);
-                this.isPlaying = false;
-            });
-        }
-    }
+  ngAfterViewInit() {
+    // Wait for the user to click "Play Intro" before playing
+  }
 
-    onVideoEnd() {
+  startExperience() {
+    if (this.isPlaying) return;
+    this.isPlaying = true;
+
+    if (this.introVideo && this.introVideo.nativeElement) {
+      const video = this.introVideo.nativeElement;
+      video.muted = false;
+      video.play().catch((e) => {
+        console.warn('Video play failed:', e);
         this.isPlaying = false;
-        if (this.introVideo && this.introVideo.nativeElement) {
-            this.introVideo.nativeElement.currentTime = 0;
-        }
+      });
     }
+  }
+
+  onVideoEnd() {
+    this.isPlaying = false;
+    if (this.introVideo && this.introVideo.nativeElement) {
+      this.introVideo.nativeElement.currentTime = 0;
+    }
+  }
 }

@@ -1,24 +1,27 @@
-<div class="neo-section" id="testimonial" style="display: flex; flex-direction: column; align-items: center;">
+<div class="neo-section testimonial-section" id="testimonial">
     <div class="neo-heading-wrapper" data-aos="fade-up">
         <h2 class="neo-gradient-text">Voices of Collaboration</h2>
     </div>
 
-    <div class="neo-glass-card testimonial-card" data-aos="fade-up" data-aos-delay="200">
-        <div class="quote-icon">
-            <mat-icon fontIcon="format_quote"></mat-icon>
-        </div>
-
-        <p class="quote-text font-alegreya-sans">
-            {{testimonial.appreciation}}
-        </p>
-
-        <div class="author-section">
-            <div class="author-avatar">
-                <img src="images/profile.png" alt="Suji Kumar">
+    <div class="testimonial-stage">
+        <div class="testimonial-orbit" aria-hidden="true"></div>
+        <div class="neo-glass-card testimonial-card" appTilt3d [tiltMax]="6" data-aos="fade-up" data-aos-delay="200">
+            <div class="quote-icon z-depth-2">
+                <mat-icon fontIcon="format_quote"></mat-icon>
             </div>
-            <div class="author-info">
-                <h4 class="author-name font-roboto-slab">{{testimonial.by}}</h4>
-                <p class="author-position font-alegreya-sans">{{testimonial.byPosition}}</p>
+
+            <p class="quote-text font-alegreya-sans z-depth-1">
+                {{testimonial.appreciation}}
+            </p>
+
+            <div class="author-section z-depth-1">
+                <div class="author-avatar">
+                    <img src="images/profile.png" alt="Suji Kumar">
+                </div>
+                <div class="author-info">
+                    <h4 class="author-name font-roboto-slab">{{testimonial.by}}</h4>
+                    <p class="author-position font-alegreya-sans">{{testimonial.byPosition}}</p>
+                </div>
             </div>
         </div>
     </div>

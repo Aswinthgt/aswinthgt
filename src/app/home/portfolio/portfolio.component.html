@@ -8,16 +8,18 @@
         <h3 class="portfolio-subheading font-roboto-slab">Fine-Tuned AI Models</h3>
     </div>
 
-    <div class="ai-models-list" style="margin-bottom: 6rem;">
+    <div class="ai-models-list">
         @for (content of aiModelsData; track $index; let i = $index) {
-        <div class="neo-glass-card ai-model-card" data-aos="fade-up" [attr.data-aos-delay]="i * 150">
-            <div class="ai-model-glow"></div>
+        <div class="neo-glass-card ai-model-card" appTilt3d [tiltMax]="6" data-aos="fade-up" [attr.data-aos-delay]="i * 120">
+            <div class="ai-card-grid-bg" aria-hidden="true"></div>
+            <div class="ai-model-glow" aria-hidden="true"></div>
+
             <div class="ai-model-content">
                 <div class="ai-model-header">
-                    <div class="icon-container">
+                    <div class="icon-container z-depth-2">
                         <img [src]="content.backGroundImage" alt="AI Model Icon" class="ai-model-icon">
                     </div>
-                    <div>
+                    <div class="ai-header-text z-depth-1">
                         @if (i === 0) {
                             <span class="ai-badge">Personal Assistant</span>
                         }
@@ -27,24 +29,25 @@
                         <h3 class="ai-model-title font-roboto-slab">{{content.head}}</h3>
                     </div>
                 </div>
-                <p class="ai-model-body font-alegreya-sans">{{content.body}}</p>
-                
+                <p class="ai-model-body font-alegreya-sans z-depth-1">{{content.body}}</p>
+
                 @if (i === 0) {
-                <div class="ai-tech-stack">
+                <div class="ai-tech-stack z-depth-1">
                     <span>Phi-3.5 Mini</span>
                     <span>Resume Dataset</span>
                     <span>Fine-Tuned</span>
                 </div>
                 }
                 @if (i === 1) {
-                <div class="ai-tech-stack">
+                <div class="ai-tech-stack z-depth-1">
                     <span>98K Custom Dataset</span>
                     <span>Web Crawled</span>
                     <span>Fintech Domain</span>
                 </div>
                 }
             </div>
-            <div class="ai-model-footer">
+
+            <div class="ai-model-footer z-depth-1">
                 @if (content.isPrivate) {
                 <button [disabled]="true" class="view-btn ai-view-btn font-alegreya-sans disabled-btn" title="Private Model - Access Restricted">
                     Explore Model <mat-icon>lock</mat-icon>
@@ -64,23 +67,56 @@
         <h3 class="portfolio-subheading font-roboto-slab">Selected Work</h3>
     </div>
 
-    <div class="portfolio-list">
+    <!-- Modern 3D Spatial Deck Grid (2 Flagship + 3x2 Clean Showcase) -->
+    <div class="projects-deck-grid">
         @for (content of portfolioData; track $index; let i = $index) {
-        <div class="neo-glass-card portfolio-item" [class.reverse-layout]="i % 2 !== 0" data-aos="fade-up">
-            <div class="visual-side">
-                <div class="img-wrapper">
-                    <img [src]="content.backGroundImage" alt="Project Image">
+        @let meta = getProjectMeta(content.url);
+        <article
+            class="neo-glass-card project-deck-card"
+            [class.is-featured]="i < 2"
+            appTilt3d
+            [tiltMax]="6"
+            [tiltScale]="1.018"
+            data-aos="fade-up"
+            [attr.data-aos-delay]="(i % 3) * 80">
+
+            <div class="deck-bg-pattern" aria-hidden="true"></div>
+
+            <!-- Top Meta Row: Category Badge + Floating Number -->
+            <div class="deck-top-row z-depth-1">
+                <span class="deck-type-badge">
+                    <mat-icon class="badge-icon">{{ meta.icon }}</mat-icon>
+                    {{ meta.label }}
+                </span>
+                <span class="deck-index font-roboto-slab">0{{ i + 1 }}</span>
+            </div>
+
+            <!-- Framed 3D Preview Stage (Zero Awkward Cropping!) -->
+            <div class="deck-stage z-depth-1">
+                <div class="stage-chrome" aria-hidden="true">
+                    <span class="chrome-dot"></span>
+                    <span class="chrome-dot"></span>
+                    <span class="chrome-dot"></span>
+                    <span class="chrome-url">{{ meta.domain }}</span>
+                </div>
+                <div class="stage-visual">
+                    <img [src]="content.backGroundImage" [alt]="content.head" loading="lazy" />
                 </div>
             </div>
 
-            <div class="text-side">
+            <!-- Crisp Body -->
+            <div class="deck-body z-depth-1">
                 <h3 class="project-title font-roboto-slab">{{content.head}}</h3>
                 <p class="project-desc font-alegreya-sans">{{content.body}}</p>
+            </div>
+
+            <!-- Elevated Footer Bar -->
+            <div class="deck-footer z-depth-1">
                 <button matRipple (click)="goTo(content.url)" class="view-btn font-alegreya-sans">
                     View Project <mat-icon>north_east</mat-icon>
                 </button>
             </div>
-        </div>
+        </article>
         }
     </div>
 </div>

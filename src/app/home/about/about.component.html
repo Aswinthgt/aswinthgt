@@ -5,29 +5,32 @@
 
     <div class="bento-grid">
         <!-- Main Intro Card -->
-        <div class="neo-glass-card bento-card intro-card" data-aos="fade-up" data-aos-delay="100">
-            <h3 class="bento-title font-roboto-slab">Who I Am</h3>
-            <p class="content font-alegreya-sans">
+        <div class="neo-glass-card bento-card intro-card" appTilt3d [tiltMax]="5" data-aos="fade-up" data-aos-delay="100">
+            <h3 class="bento-title font-roboto-slab z-depth-1">Who I Am</h3>
+            <p class="content font-alegreya-sans z-depth-1">
                 Driven by a passion for <span class="highlight-text">Software Development</span> and <span class="highlight-text">AI</span>, I love building intelligent, scalable, and impactful applications that deliver real value. From designing modern web applications to developing <span class="highlight-text">AI-powered</span> solutions, I focus on writing clean, maintainable code and creating seamless user experiences. Constantly exploring the latest innovations in <span class="highlight-text">AI</span>, cloud technologies, and software architecture to build the next generation of software.
             </p>
         </div>
 
-        <!-- Experience Stat Card -->
-        <div class="neo-glass-card bento-card stat-card" data-aos="fade-up" data-aos-delay="200">
-            <div class="stat-number">{{getDifferenceInYearsAndMonths()}}+</div>
-            <div class="stat-label">Years of<br>Experience</div>
-        </div>
+        <!-- Stacked / Paired Floating 3D Stat Cubes -->
+        <div class="stats-cluster">
+            <div class="neo-glass-card bento-card stat-card" appTilt3d [tiltMax]="10" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-glow" aria-hidden="true"></div>
+                <div class="stat-number z-depth-2">{{getDifferenceInYearsAndMonths()}}+</div>
+                <div class="stat-label z-depth-1">Years of<br>Experience</div>
+            </div>
 
-        <!-- Projects Stat Card -->
-        <div class="neo-glass-card bento-card stat-card highlight-stat" data-aos="fade-up" data-aos-delay="300">
-            <div class="stat-number">5+</div>
-            <div class="stat-label">Successful<br>Projects</div>
+            <div class="neo-glass-card bento-card stat-card highlight-stat" appTilt3d [tiltMax]="10" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-glow alt" aria-hidden="true"></div>
+                <div class="stat-number z-depth-2">5+</div>
+                <div class="stat-label z-depth-1">Successful<br>Projects</div>
+            </div>
         </div>
+    </div>
 
-        <!-- Tech Stack Card -->
-        <div class="neo-glass-card bento-card tech-card" data-aos="fade-up" data-aos-delay="400">
-            <h3 class="bento-title font-roboto-slab" style="text-align: center;">Tech Stack</h3>
-            <app-skills></app-skills>
-        </div>
+    <!-- Independent Modular 3D Tech Stack Cards (No Full-Width Box!) -->
+    <div class="tech-stack-section" data-aos="fade-up" data-aos-delay="150">
+        <h3 class="tech-subheading font-roboto-slab">Tech Stack</h3>
+        <app-skills></app-skills>
     </div>
 </div>

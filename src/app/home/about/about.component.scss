@@ -1,149 +1,144 @@
-/* About Redesign - Bento Grid Theme */
-
 .bento-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: auto auto;
-    gap: 1.5rem;
-    max-width: 1200px;
-    margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 1.75rem;
+  max-width: 1320px;
+  margin: 0 auto 5rem;
+  perspective: 1400px;
+}
+
+.stats-cluster {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.75rem;
 }
 
 .bento-card {
-    padding: 2.5rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.intro-card {
-    grid-column: span 2;
-    grid-row: span 1;
-}
-
-.stat-card {
-    grid-column: span 1;
-    grid-row: span 1;
-    align-items: center;
-    text-align: center;
-    justify-content: center;
-    background: linear-gradient(145deg, rgba(128, 128, 128, 0.05) 0%, rgba(128, 128, 128, 0.01) 100%);
-    
-    &.highlight-stat {
-        border-color: rgba(0, 212, 255, 0.2);
-    }
-}
-
-.tech-card {
-    grid-column: span 4;
-    grid-row: span 1;
-    padding-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
 }
 
 .bento-title {
-    font-size: 1.5rem;
-    color: var(--highlight-color);
-    margin-top: 0;
-    margin-bottom: 1.5rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 600;
+  font-size: 1.65rem;
+  font-weight: 800;
+  margin: 0 0 1rem;
+  color: var(--color);
+  letter-spacing: -0.02em;
 }
 
-.content {
-    font-size: 1.25rem;
-    line-height: 1.8;
-    color: var(--color);
-    font-weight: 300;
+.intro-card {
+  padding: 2.75rem;
+  justify-content: flex-start;
+
+  .content {
+    font-size: 1.15rem;
+    line-height: 1.75;
+    color: var(--secondary-color);
     margin: 0;
+  }
 }
 
 .highlight-text {
-    color: var(--highlight-color);
-    font-weight: 600;
-    position: relative;
+  color: var(--highlight-color);
+  font-weight: 700;
+  text-shadow: 0 0 18px rgba(var(--highlight-color-rgb), 0.25);
+}
+
+.stat-card {
+  align-items: center;
+  text-align: center;
+  padding: 2.4rem 1.4rem;
+  overflow: hidden;
+
+  .stat-glow {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    top: -45px;
+    right: -45px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--highlight-color-rgb), 0.35), transparent 70%);
+    filter: blur(22px);
+    pointer-events: none;
+
+    &.alt {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.35), transparent 70%);
+    }
+  }
+}
+
+.highlight-stat {
+  border-color: rgba(56, 189, 248, 0.32);
 }
 
 .stat-number {
-    font-size: 4rem;
-    font-weight: 900;
-    font-family: var(--font-primary);
-    background: linear-gradient(135deg, var(--highlight-color) 0%, #00d2ff 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1;
-    margin-bottom: 0.5rem;
+  font-size: clamp(2.8rem, 4.2vw, 4rem);
+  font-weight: 900;
+  line-height: 1.05;
+  margin-bottom: 0.65rem;
+  background: linear-gradient(135deg, var(--color) 0%, var(--highlight-color) 55%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 20px rgba(var(--highlight-color-rgb), 0.28));
 }
 
 .stat-label {
-    font-size: 1.1rem;
-    color: var(--secondary-color);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 500;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--secondary-color);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+}
+
+.tech-stack-section {
+  max-width: 1320px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.tech-subheading {
+  font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  color: var(--color);
+  margin: 0 0 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  letter-spacing: -0.02em;
+
+  &::before,
+  &::after {
+    content: '';
+    width: 34px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--highlight-color));
+  }
+
+  &::after {
+    background: linear-gradient(90deg, var(--highlight-color), transparent);
+  }
 }
 
 @media screen and (max-width: 1024px) {
-    .bento-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .intro-card {
-        grid-column: span 2;
-    }
-
-    .tech-card {
-        grid-column: span 2;
-    }
+  .bento-grid {
+    grid-template-columns: 1fr;
+    margin-bottom: 4rem;
+  }
 }
 
-@media screen and (max-width: 768px) {
-    .bento-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
-    }
+@media screen and (max-width: 560px) {
+  .stats-cluster {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
 
-    .bento-card {
-        padding: 1.5rem;
-        border-radius: 20px;
-    }
-
-    .intro-card {
-        grid-column: span 2;
-        padding: 2rem 1.5rem;
-    }
-
-    .stat-card {
-        grid-column: span 1;
-        padding: 1.5rem 0.5rem;
-    }
-
-    .tech-card {
-        grid-column: span 2;
-        padding: 2rem 1rem 1rem 1rem;
-    }
-
-    .stat-number {
-        font-size: 2.8rem;
-    }
-
-    .stat-label {
-        font-size: 0.85rem;
-        letter-spacing: 0.5px;
-    }
-    
-    .bento-title {
-        font-size: 1.3rem;
-        margin-bottom: 1rem;
-        text-align: center;
-    }
-    
-    .content {
-        font-size: 1.05rem;
-        text-align: center;
-    }
-
-    .neo-heading-wrapper {
-        margin-bottom: 4rem !important;
-    }
+  .intro-card,
+  .stat-card {
+    padding: 1.85rem 1.4rem;
+  }
 }

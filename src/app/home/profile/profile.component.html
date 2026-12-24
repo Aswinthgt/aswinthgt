@@ -1,30 +1,66 @@
 <div class="hero-container">
-  <div class="background-decor-left"></div>
-  <div class="background-decor-right"></div>
-
   <div class="hero-center">
-    <div class="profile-video-wrapper">
-      <video #introVideo class="main-video" preload="metadata" playsinline (ended)="onVideoEnd()" aria-label="Aswinth GT Profile Video" title="Aswinth GT Profile Video">
-        <source src="Aswinth_intro.mp4" type="video/mp4">
-        Your browser does not support the video tag.
-      </video>
+    <!-- 3D Orbital Gyroscope Stage for Intro Video -->
+    <div class="hero-visual-stage" appTilt3d [tiltMax]="10" [tiltScale]="1.03" [tiltGlare]="false">
+      <div class="gyro-ring gyro-ring-outer" aria-hidden="true"></div>
+      <div class="gyro-ring gyro-ring-mid" aria-hidden="true"></div>
+      <div class="gyro-ring gyro-ring-inner" aria-hidden="true"></div>
+      <div class="hero-floor-glow" aria-hidden="true"></div>
+
+      <div class="profile-video-wrapper">
+        <div class="video-bevel-ring" aria-hidden="true"></div>
+        <video
+          #introVideo
+          class="main-video"
+          preload="metadata"
+          playsinline
+          (ended)="onVideoEnd()"
+          aria-label="Aswinth GT Profile Video"
+          title="Aswinth GT Profile Video">
+          <source src="Aswinth_intro.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
     </div>
 
+    <!-- Right Side: Layered 3D Typography, 3D Prism Role Flipper & Controls -->
     <div class="hero-content">
-      <h1 class="main-title font-roboto-slab">Aswinth GT</h1>
+      <h1 class="main-title font-roboto-slab agt-glow-title" aria-label="Aswinth GT">
+        <span class="agt-glow-word" aria-hidden="true">
+          <i style="--i: 0">A</i><i style="--i: 1">s</i><i style="--i: 2">w</i><i style="--i: 3">i</i><i style="--i: 4">n</i><i style="--i: 5">t</i><i style="--i: 6">h</i><i class="agt-space" style="--i: 7">&nbsp;</i><i style="--i: 8">G</i><i style="--i: 9">T</i>
+        </span>
+      </h1>
 
-      <div class="role-container font-noto-sans">
-        <div class="static-line">I am a</div>
+      <!-- New 3D Vertical Prism Role Flipper -->
+      <div class="role-3d-row font-noto-sans">
+        <span class="static-line">I am a</span>
+        <div class="role-prism-stage">
+          <!-- Ghost element for rock-solid width stability -->
+          <span class="role-ghost" aria-hidden="true">MERN Stack Developer</span>
 
-        <div class="dynamic-line zero-jitter-container">
-          <!-- Ghost Element for Stability (Max Width Role) -->
-          <span class="ghost-text"><span class="highlighted-role">MERN Stack Developer</span><span class="cursor"></span></span>
-
-          <!-- Visible Typing Text -->
-          <span class="visible-text">
-            <span class="highlighted-role">{{ currentText() }}</span><span class="cursor"></span>
-          </span>
+          @for (word of words; track word; let i = $index) {
+            <span
+              class="role-prism-face"
+              [class.is-active]="activeIndex() === i"
+              [class.is-leaving]="leavingIndex() === i">
+              {{ word }}
+            </span>
+          }
         </div>
+      </div>
+
+      <!-- Subtle interactive 3D role indicator dots -->
+      <div class="role-dots" role="tablist" aria-label="Roles">
+        @for (word of words; track word; let i = $index) {
+          <button
+            type="button"
+            class="role-dot"
+            [class.active]="activeIndex() === i"
+            [title]="word"
+            [attr.aria-label]="word"
+            (click)="selectRole(i)">
+          </button>
+        }
       </div>
 
       <div class="action-barrier">
@@ -44,6 +80,71 @@
         <button matRipple class="primary-cta font-alegreya-sans" (click)="goTo('contact')">
           Let's Connect <mat-icon>arrow_forward</mat-icon>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Dual-Row Floating Skills Ribbon Showing ALL Skills Below Name -->
+  <div class="hero-skills-stage" aria-label="Skills">
+    <div class="skills-plane">
+      <!-- Row 1 -->
+      <div class="marquee-viewport">
+        <div class="marquee-track track-left">
+          <div class="marquee-group">
+            @for (skill of topSkillsRow; track skill.iconName) {
+              <div class="hero-skill-chip">
+                @if (skill.iconName === 'Angular') {
+                  <span class="chip-icon"><app-icons [icon]="skill.iconName"></app-icons></span>
+                } @else {
+                  <img [src]="skill.iconUrl" [alt]="skill.iconName" class="chip-icon" loading="lazy" />
+                }
+                <span class="chip-label">{{ skill.iconName }}</span>
+              </div>
+            }
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            @for (skill of topSkillsRow; track skill.iconName) {
+              <div class="hero-skill-chip">
+                @if (skill.iconName === 'Angular') {
+                  <span class="chip-icon"><app-icons [icon]="skill.iconName"></app-icons></span>
+                } @else {
+                  <img [src]="skill.iconUrl" [alt]="skill.iconName" class="chip-icon" loading="lazy" />
+                }
+                <span class="chip-label">{{ skill.iconName }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2 (Reverse Flow) -->
+      <div class="marquee-viewport">
+        <div class="marquee-track track-right">
+          <div class="marquee-group">
+            @for (skill of bottomSkillsRow; track skill.iconName) {
+              <div class="hero-skill-chip">
+                @if (skill.iconName === 'Angular') {
+                  <span class="chip-icon"><app-icons [icon]="skill.iconName"></app-icons></span>
+                } @else {
+                  <img [src]="skill.iconUrl" [alt]="skill.iconName" class="chip-icon" loading="lazy" />
+                }
+                <span class="chip-label">{{ skill.iconName }}</span>
+              </div>
+            }
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            @for (skill of bottomSkillsRow; track skill.iconName) {
+              <div class="hero-skill-chip">
+                @if (skill.iconName === 'Angular') {
+                  <span class="chip-icon"><app-icons [icon]="skill.iconName"></app-icons></span>
+                } @else {
+                  <img [src]="skill.iconUrl" [alt]="skill.iconName" class="chip-icon" loading="lazy" />
+                }
+                <span class="chip-label">{{ skill.iconName }}</span>
+              </div>
+            }
+          </div>
+        </div>
       </div>
     </div>
   </div>

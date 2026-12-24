@@ -2,11 +2,12 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatRippleModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { PortfolioData } from '../../models/models';
+import { Tilt3dDirective } from '../directives/tilt-3d.directive';
 
 @Component({
   selector: 'app-portfolio',
   standalone: true,
-  imports: [MatRippleModule, MatIconModule],
+  imports: [MatRippleModule, MatIconModule, Tilt3dDirective],
   templateUrl: './portfolio.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./portfolio.component.scss']
@@ -25,6 +26,25 @@ export class PortfolioComponent implements OnInit {
 
   goTo(url: string) {
     (window as Window).open(url, "_blank")
+  }
+
+  getProjectMeta(url: string): { label: string; icon: string; domain: string } {
+    if (url.includes('npmjs.com')) {
+      return { label: 'NPM Package', icon: 'inventory_2', domain: 'npmjs.com' };
+    }
+    if (url.includes('replace-env')) {
+      return { label: 'Azure DevOps', icon: 'rocket_launch', domain: 'marketplace.visualstudio.com' };
+    }
+    if (url.includes('marketplace.visualstudio.com')) {
+      return { label: 'VS Code Extension', icon: 'extension', domain: 'marketplace.visualstudio.com' };
+    }
+    if (url.includes('c-sharpcorner.com')) {
+      return { label: 'Technical Article', icon: 'article', domain: 'c-sharpcorner.com' };
+    }
+    if (url.includes('dev.to')) {
+      return { label: 'Technical Article', icon: 'auto_stories', domain: 'dev.to' };
+    }
+    return { label: 'Project', icon: 'deployed_code', domain: '' };
   }
 
   portfolioData: Array<PortfolioData> | undefined;
