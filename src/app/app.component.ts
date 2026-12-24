@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, Renderer2, RendererFactory2, inject, viewChild, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, Renderer2, RendererFactory2, inject, viewChild, PLATFORM_ID, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
 import { MatRippleModule } from '@angular/material/core';
@@ -20,6 +20,7 @@ import * as AOS from 'aos';
   standalone: true,
   imports: [RouterOutlet, MatRippleModule, TopBarComponent, ChatComponent],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, AfterViewInit {
@@ -39,19 +40,35 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.metaService.updateSEO({});
     if (isPlatformBrowser(this.platformId)) {
       gsap.registerPlugin(ScrollTrigger);
-      AOS.init({
-        duration: 1200,
-        easing: 'ease-out-cubic',
-        once: false,
-        mirror: true,
-        disable: false // Ensure enabled on all devices
-      });
     }
   }
 
   ngAfterViewInit(): void {
     this.commonservice.rootElement = this.rootElement()
     this.commonservice.setTheme()
+
+    if (isPlatformBrowser(this.platformId)) {
+      const isAutomatedOrReducedMotion =
+        navigator.webdriver ||
+        /bot|crawl|spider|slurp|headless|lighthouse|gtmetrix|pagespeed|gptbot|chatgpt|claudebot|anthropic|perplexity|bytespider|ccbot|facebookexternalhit|linkedinbot|whatsapp|twitterbot|slackbot/i.test(
+          navigator.userAgent
+        ) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!isAutomatedOrReducedMotion) {
+        requestAnimationFrame(() => {
+          document.documentElement.classList.add('aos-ready');
+          AOS.init({
+            duration: 600,
+            easing: 'ease-out-cubic',
+            once: true,
+            mirror: false,
+            disable: false
+          });
+          AOS.refreshHard();
+        });
+      }
+    }
   }
 
 }

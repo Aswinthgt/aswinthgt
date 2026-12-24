@@ -10,9 +10,9 @@ export class ProfileHelperDirective implements OnInit, OnDestroy {
   commonService = inject(CommonService);
 
   words: string[] = ['AI & Machine Learning', 'MEAN Stack Developer', 'PYTHON Developer', 'Web Technologies', 'Full Stack Developer', 'MERN Stack Developer'];
-  currentText: WritableSignal<string> = signal('');
+  currentText: WritableSignal<string> = signal(this.words[0]);
   private currentWordIndex = 0;
-  private charIndex = 0;
+  private charIndex = this.words[0].length;
   private typingSpeed = 150; // in ms
   private pauseBetweenWords = 1000; // in ms
   
@@ -22,8 +22,9 @@ export class ProfileHelperDirective implements OnInit, OnDestroy {
   private plateformid = inject(PLATFORM_ID);
 
   ngOnInit() {
-    if (isPlatformBrowser(this.plateformid))
-      this.startTypingAnimation();
+    if (isPlatformBrowser(this.plateformid) && !navigator.webdriver) {
+      this.timeoutId = setTimeout(() => this.deleteWord(), this.pauseBetweenWords);
+    }
   }
 
   startTypingAnimation() {

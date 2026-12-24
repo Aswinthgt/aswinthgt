@@ -1,5 +1,5 @@
 
-import { Component, signal, inject, ViewChild, ElementRef, effect, AfterViewChecked, resource } from '@angular/core';
+import { Component, signal, inject, ViewChild, ElementRef, effect, AfterViewChecked, resource, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +15,7 @@ interface ChatMessage {
     standalone: true,
     imports: [CommonModule, FormsModule, MarkdownModule],
     templateUrl: './chat.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './chat.component.scss'
 })
 export class ChatComponent {

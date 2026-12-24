@@ -1,4 +1,4 @@
-import { Component, Inject, inject, PLATFORM_ID, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, Inject, inject, PLATFORM_ID, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatRippleModule } from '@angular/material/core';
 
 import { MatIconModule } from '@angular/material/icon';
@@ -13,6 +13,7 @@ import { ProfileHelperDirective } from './profile_helper/profile-helper.directiv
     standalone: true,
     imports: [MatRippleModule, MatIconModule],
     templateUrl: './profile.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './profile.component.scss'
 })
 export class ProfileComponent extends ProfileHelperDirective implements AfterViewInit {

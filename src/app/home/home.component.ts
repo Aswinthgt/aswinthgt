@@ -4,7 +4,8 @@ import {
   inject,
   viewChild,
   OnInit,
-  AfterViewInit
+  AfterViewInit,
+  ChangeDetectionStrategy
 } from '@angular/core';
  // Fix missing import
 
@@ -28,6 +29,7 @@ import { CommonService } from './shared/commonService/common.service'; // Correc
     TestimonialComponent
 ],
   templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.component.scss',
 })
 export class HomeComponent implements OnInit, AfterViewInit {

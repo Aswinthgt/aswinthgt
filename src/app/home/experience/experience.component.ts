@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Experience } from '../../models/models';
 
 
@@ -7,6 +7,7 @@ import { Experience } from '../../models/models';
   standalone: true,
   imports: [],
   templateUrl: './experience.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './experience.component.scss'
 })
 export class ExperienceComponent {

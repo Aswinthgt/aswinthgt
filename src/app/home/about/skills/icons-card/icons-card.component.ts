@@ -1,4 +1,4 @@
-import { Component, ElementRef, InputSignal, input, viewChild, viewChildren } from '@angular/core';
+import { Component, ElementRef, InputSignal, input, viewChild, viewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRippleModule } from '@angular/material/core';
 
@@ -16,6 +16,7 @@ import { ScrollRevealDirective } from '../../../../directives/scroll-reveal.dire
   imports: [MatRippleModule, IconsComponent, MatProgressBarModule],
   standalone: true,
   templateUrl: './icons-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./icons-card.component.scss']
 })
 export class IconsCardComponent {

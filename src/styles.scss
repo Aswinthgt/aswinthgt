@@ -269,6 +269,14 @@ body {
 /* Global Scroll Animation - DEPRECATED (Replaced by AOS) */
 /* .scroll-reveal-item removed */
 
+/* Ensure content is visible by default for SSR, no-JS, bots, and scrapers.
+   AOS only hides elements when JS actively enables .aos-ready on <html>. */
+html:not(.aos-ready) [data-aos] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
 /* --- Neo-Glassmorphism Global Utilities --- */
 
 .neo-section {

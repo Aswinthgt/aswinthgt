@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, inject, signal, viewChild, viewChildren } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, inject, signal, viewChild, viewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { MatRippleModule } from '@angular/material/core';
 
 import { CommonService } from '../../shared/commonService/common.service';
@@ -14,6 +14,7 @@ export interface SkillCategory {
   standalone: true,
   imports: [IconsCardComponent, MatRippleModule],
   templateUrl: './skills.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./skills.component.scss']
 })
 export class SkillsComponent {

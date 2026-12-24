@@ -1,6 +1,9 @@
+import { initNodeFeatures } from '@genkit-ai/core/node';
 import { genkit } from 'genkit';
 import * as fs from 'fs';
 import * as path from 'path';
+
+initNodeFeatures();
 
 // Fallback to load .env if process.env.HF_API_KEY is not set by the server runner
 if (!process.env['HF_API_KEY']) {
@@ -31,7 +34,7 @@ if (!process.env['HF_API_KEY']) {
 const ai = genkit({});
 
 const openRouterModel = ai.defineModel({
-  name: 'openrouter/hy3',
+  name: 'nvidia/nemotron-3.5-super-vl:free',
 }, async (request) => {
   const apiKey = process.env['HF_API_KEY'];
   
@@ -49,11 +52,11 @@ const openRouterModel = ai.defineModel({
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
-      'HTTP-Referer': 'https://aswinthgt.vercel.app',
+      'HTTP-Referer': 'https://personal.agtforge.in/',
       'X-Title': 'Aswinth Portfolio AI'
     },
     body: JSON.stringify({
-      model: 'cohere/north-mini-code:free',
+      model: 'nvidia/nemotron-3.5-super-vl:free',
       messages,
     }),
   });
