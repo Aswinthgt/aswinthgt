@@ -1,12 +1,12 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatRippleModule } from '@angular/material/core';
-import { ScrollRevealDirective } from '../../directives/scroll-reveal.directive';
+import { Tilt3dDirective } from '../directives/tilt-3d.directive';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [MatIconModule, MatRippleModule],
+  imports: [MatIconModule, MatRippleModule, Tilt3dDirective],
   templateUrl: './contact.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './contact.component.scss',

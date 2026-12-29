@@ -1,8 +1,43 @@
-<div class="skills-categories-grid">
-  @for(category of skillCategories; track category.title){
-    <div class="category-card" data-aos="fade-up">
-      <h3 class="category-title">{{ category.title }}</h3>
-      <app-icons-card [iconDetails]="category.icons"></app-icons-card>
-    </div>
-  }
+<div class="skills-dynamic-wrapper">
+  <!-- Interactive 3D Filter Tabs -->
+  <div class="skills-filter-bar" role="tablist" aria-label="Filter Tech Stack">
+    <button
+      type="button"
+      class="filter-pill"
+      [class.active]="activeFilter() === 'All'"
+      (click)="setFilter('All')">
+      All <span class="pill-count">{{ totalSkillsCount }}</span>
+    </button>
+    @for (category of skillCategories; track category.title) {
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeFilter() === category.title"
+        (click)="setFilter(category.title)">
+        {{ category.title }} <span class="pill-count">{{ category.icons.length }}</span>
+      </button>
+    }
+  </div>
+
+  <!-- Zero-Gap Dynamic 12-Column Proportional 3D Bento Grid -->
+  <div class="skills-bento-12" [class.is-filtered]="activeFilter() !== 'All'">
+    @for (category of filteredCategories(); track category.title; let i = $index) {
+      <div
+        class="neo-glass-card category-card"
+        [class]="getSpanClass(category.title)"
+        appTilt3d
+        [tiltMax]="5"
+        [tiltScale]="1.012"
+        data-aos="fade-up"
+        [attr.data-aos-delay]="i * 50">
+        <div class="category-header z-depth-1">
+          <h3 class="category-title">{{ category.title }}</h3>
+          <span class="category-badge">{{ category.icons.length }}</span>
+        </div>
+        <div class="category-body z-depth-1">
+          <app-icons-card [iconDetails]="category.icons"></app-icons-card>
+        </div>
+      </div>
+    }
+  </div>
 </div>

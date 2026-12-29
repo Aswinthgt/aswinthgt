@@ -24,6 +24,11 @@
         </div>
       </div>
 
+      <!-- Subtle 3D scroll progress rail -->
+      <div class="scroll-progress-track" aria-hidden="true">
+        <div class="scroll-progress-bar" [style.width.%]="scrollProgress"></div>
+      </div>
+
       <!-- Accordion section — inside the floating nav for perfectly matched edges -->
       <div class="palette-drawer-accordion" [class.open]="isPaletteOpen">
         <div class="drawer-inner">

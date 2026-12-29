@@ -4,16 +4,22 @@
     </div>
 
     <div class="experience-grid">
+        <div class="timeline-spine" aria-hidden="true"></div>
         @for(experience of experiences; track $index) {
-        <div class="neo-glass-card experience-card" data-aos="fade-up" [attr.data-aos-delay]="$index * 100">
-            <div class="card-header">
-                <span class="period font-noto-sans">{{experience.endYear}} — {{experience.startYear}}</span>
-                <h3 class="position font-alegreya-sans">{{experience.position}}</h3>
+        <div class="experience-row" [class.row-right]="$index % 2 !== 0">
+            <div class="timeline-node" aria-hidden="true">
+                <span class="node-core"></span>
             </div>
+            <div class="neo-glass-card experience-card" appTilt3d [tiltMax]="6" data-aos="fade-up" [attr.data-aos-delay]="$index * 100">
+                <div class="card-header z-depth-1">
+                    <span class="period font-noto-sans">{{experience.endYear}} — {{experience.startYear}}</span>
+                    <h3 class="position font-alegreya-sans">{{experience.position}}</h3>
+                </div>
 
-            <div class="card-body">
-                <h4 class="company font-alegreya-sans">{{experience.place}}</h4>
-                <p class="description font-alegreya-sans">{{experience.about}}</p>
+                <div class="card-body z-depth-1">
+                    <h4 class="company font-alegreya-sans">{{experience.place}}</h4>
+                    <p class="description font-alegreya-sans">{{experience.about}}</p>
+                </div>
             </div>
         </div>
         }

@@ -21,7 +21,8 @@ export class TopBarComponent implements OnInit {
   colorGalaries = gallery;
 
   isPaletteOpen = false;
-  
+  scrollProgress = 0;
+
   @HostBinding('class.navbar-hidden') isHidden = false;
   lastScrollTop = 0;
 
@@ -46,6 +47,8 @@ export class TopBarComponent implements OnInit {
   @HostListener('window:scroll')
   onWindowScroll() {
     const currentScroll = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    this.scrollProgress = Math.min(Math.max((currentScroll / maxScroll) * 100, 0), 100);
 
     // Close palette drawer on any scroll
     if (this.isPaletteOpen) {
@@ -53,7 +56,7 @@ export class TopBarComponent implements OnInit {
     }
 
     // Hide/show navbar based on scroll direction
-    if (currentScroll > this.lastScrollTop && currentScroll > 50) {
+    if (currentScroll > this.lastScrollTop && currentScroll > 80) {
       this.isHidden = true;
     } else {
       this.isHidden = false;
@@ -67,7 +70,7 @@ export class TopBarComponent implements OnInit {
   }
 
   scrollTo(menu: keyof Navigate | null) {
-    this.commonService.scrollTo(menu)
+    this.commonService.scrollTo(menu);
   }
 
   setColorPallete(pallete: ThemePallete, event?: MouseEvent) {

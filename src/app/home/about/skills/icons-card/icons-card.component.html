@@ -1,18 +1,21 @@
-<div class="icons-bento-grid">
-  @for(icon of iconDetails(); track $index){
-  <div class="skill-item" matRipple [matRippleRadius]="20" data-aos="zoom-in" data-aos-delay="50" data-aos-offset="0">
-    <div class="icon-wrapper">
-      @if(icon.iconName === "Angular"){
-      <div class="svg-image">
-        <app-icons [icon]="icon.iconName"></app-icons>
+<div class="icons-flex-cloud">
+  @for (icon of iconDetails(); track icon.iconName) {
+    <div class="skill-pill-3d" matRipple [matRippleRadius]="16">
+      <div class="skill-pill-top">
+        <div class="icon-wrapper">
+          @if (icon.iconName === "Angular") {
+            <div class="svg-image">
+              <app-icons [icon]="icon.iconName"></app-icons>
+            </div>
+          } @else {
+            <img [src]="icon.iconUrl" [alt]="icon.iconName" class="svg-image" loading="lazy" />
+          }
+        </div>
+        <span class="skill-name">{{ icon.iconName }}</span>
       </div>
-      }@else {
-      <img [src]="icon.iconUrl" [alt]="icon.iconName" class="svg-image" />
-      }
+      <div class="skill-meter" aria-hidden="true">
+        <div class="skill-meter-fill" [style.width.%]="icon.percentage"></div>
+      </div>
     </div>
-    <div class="skill-name">
-      {{ icon.iconName }}
-    </div>
-  </div>
   }
 </div>

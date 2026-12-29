@@ -1,11 +1,11 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Experience } from '../../models/models';
-
+import { Tilt3dDirective } from '../directives/tilt-3d.directive';
 
 @Component({
   selector: 'app-experience',
   standalone: true,
-  imports: [],
+  imports: [Tilt3dDirective],
   templateUrl: './experience.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './experience.component.scss'
