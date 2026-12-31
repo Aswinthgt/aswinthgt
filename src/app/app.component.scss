@@ -1,21 +1,6 @@
-.main-container {
-    background-color: var(--background-color);
-    color: var(--color);
-    width: 100%;
-    min-height: 100vh;
-    /* Allow grow */
-    /* Removed height: 100dvh and overflow: auto to fix fixed positioning context */
-    box-sizing: border-box;
-}
-
-
-.no-select {
-    -ms-user-select: none;
-    /* Disable text selection */
-    -webkit-user-select: none;
-    /* For Safari */
-    -moz-user-select: none;
-    /* For Firefox */
-    user-select: none;
-    /* For older versions of Internet Explorer */
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  background-color: var(--obsidian-bg, #07070d);
 }
