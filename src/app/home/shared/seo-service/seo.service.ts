@@ -16,7 +16,7 @@ export class SeoService {
     const metaContent: MetaContent = {
       title: 'Aswinth GT | AI & Full-Stack Software Engineer',
       description: 'Full-Stack & AI Engineer building scalable web apps and AI systems with Angular, Next.js, React, Node.js, Python, FastAPI, LangChain, Genkit, Docker & Kubernetes.',
-      image: 'https://agtforge.in/images/profile-light.png',
+      image: 'https://agtforge.in/Aswinth_new.png',
       url: 'https://agtforge.in/',
       keyWords: 'Aswinth GT, Aswinth, Portfolio, AI Developer, Full Stack Developer, Software Development Engineer, Angular, Next.js, React, Vue.js, TypeScript, Node.js, Express.js, Python, FastAPI, Django REST, .NET, MongoDB, PostgreSQL, pgvector, Machine Learning, Generative AI, AI Agents, MCP, Model Context Protocol, Hermes Agent, LangChain, Firebase Genkit, Hugging Face, PyTorch, Transformers, PEFT LoRA, Fine-Tuning LLMs, Docker, Kubernetes, Azure DevOps, CI/CD, SonarQube, Cypress, Auth0, OAuth, SEO',
       author: 'Aswinth GT',
@@ -45,8 +45,8 @@ export class SeoService {
     this.meta.updateTag({ property: MetaTagProperty.IMAGE, content: metaContent.image })
     this.meta.updateTag({ property: MetaTagProperty.IMAGE_SECURE_URL, content: metaContent.image })
     this.meta.updateTag({ property: MetaTagProperty.IMAGE_TYPE, content: 'image/png' })
-    this.meta.updateTag({ property: MetaTagProperty.IMAGE_WIDTH, content: '1294' })
-    this.meta.updateTag({ property: MetaTagProperty.IMAGE_HEIGHT, content: '1056' })
+    this.meta.updateTag({ property: MetaTagProperty.IMAGE_WIDTH, content: '1792' })
+    this.meta.updateTag({ property: MetaTagProperty.IMAGE_HEIGHT, content: '2238' })
     this.meta.updateTag({ property: MetaTagProperty.IMAGE_ALT, content: 'Aswinth GT - AI & Full-Stack Software Engineer Portfolio' })
     this.meta.updateTag({ property: MetaTagProperty.URL, content: metaContent.url })
     this.meta.updateTag({ property: MetaTagProperty.SITE_NAME, content: 'Aswinth GT Portfolio' })
