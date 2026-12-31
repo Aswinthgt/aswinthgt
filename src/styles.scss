@@ -2841,13 +2841,22 @@ html.visor-reveal-enabled .visor-reveal {
 }
 
 /* Responsive */
+/* =====================================================================
+   TABLET & MOBILE USER-FRIENDLY DESIGN (Desktop > 1024px untouched)
+   - Flex-stacked hero HUD (zero overlap, clean open photo window!)
+   - Butter-smooth GPU slide reveals (no sluggish mobile blur filters!)
+   - Compact horizontal spotlight + 2-col skill grid (no tall radar!)
+   - Equal 6-slot bottom app dock with full 40px+ thumb touch targets
+   ===================================================================== */
 @media (max-width: 1024px) {
-  .architect-split, .contact-grid, .stack-cockpit, .voice-console { grid-template-columns: 1fr; }
+  .architect-split, .contact-grid, .stack-cockpit, .voice-console {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
   .architect-left,
   html.visor-reveal-enabled .architect-left.arch-wing-left,
-  html.visor-reveal-enabled .architect-left.arch-wing-left.is-visible,
   html.visor-reveal-enabled .architect-right .arch-rtl,
-  html.visor-reveal-enabled .architect-right .arch-rtl.is-visible,
   .architect-right .arch-stat-card,
   .stack-radar-wing,
   .stack-inspector-wing,
@@ -2865,51 +2874,443 @@ html.visor-reveal-enabled .visor-reveal {
   .contact-slab.contact-wing-right,
   html.visor-reveal-enabled .contact-grid .contact-wing-left,
   html.visor-reveal-enabled .contact-grid .contact-wing-right {
-    transform: none !important;
     clip-path: none !important;
     --visor-open: 1;
+    filter: none !important;
+    transform-origin: center center;
   }
+
+  /* Crisp, fast 60fps reveal (no heavy mobile blur!) */
+  html.visor-reveal-enabled .architect-left.arch-wing-left:not(.is-visible),
+  html.visor-reveal-enabled .architect-right .arch-rtl:not(.is-visible),
+  html.visor-reveal-enabled .stack-cockpit:not(.is-visible) .stack-radar-wing,
+  html.visor-reveal-enabled .stack-cockpit:not(.is-visible) .stack-inspector-wing,
+  html.visor-reveal-enabled .models-visor-grid:not(.is-visible) .model-wing-left,
+  html.visor-reveal-enabled .models-visor-grid:not(.is-visible) .model-wing-right,
+  html.visor-reveal-enabled .voice-console:not(.is-visible) .voice-speaker-wing,
+  html.visor-reveal-enabled .voice-console:not(.is-visible) .voice-transcript-wing,
+  html.visor-reveal-enabled .contact-grid:not(.is-visible) .contact-wing-left,
+  html.visor-reveal-enabled .contact-grid:not(.is-visible) .contact-wing-right {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985) !important;
+  }
+
+  .architect-left,
+  .architect-right .arch-stat-card,
+  .stack-radar-wing,
+  .stack-inspector-wing,
+  .model-card.model-wing-left,
+  .model-card.model-wing-right,
+  .voice-speaker-wing,
+  .voice-transcript-wing,
+  .cta-portal.contact-wing-left,
+  .contact-slab.contact-wing-right {
+    transform: translate3d(0, 0, 0) scale(1) !important;
+    transition:
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.45s ease,
+      border-color 0.25s ease !important;
+  }
+
+  /* Keep section headings razor sharp while scrolling fast on phones */
+  html.visor-reveal-enabled .arch-head-anim .arch-title-reveal {
+    filter: none !important;
+    transform: translateY(16px);
+  }
+  html.visor-reveal-enabled .arch-head-anim.is-visible .arch-title-reveal {
+    transform: translateY(0);
+  }
+
   .arch-visor-arc { display: none; }
   .span-4, .span-5, .span-7, .span-8 { grid-column: span 6; }
-  .project-card, .project-card.featured { grid-column: span 3; }
 }
 
 @media (max-width: 900px) {
   .scroll-cue { display: none; }
   .dock-num, .dock-pct { display: none; }
-  .dock-link { padding: 0.38rem 0.56rem; font-size: 0.68rem; }
+  .dock-link { padding: 0.4rem 0.56rem; font-size: 0.7rem; }
+
+  /* Natural Flexbox Mobile Hero: ZERO Overlap on ANY Screen Size! */
+  .hero-3d-stage {
+    height: 100svh !important;
+    min-height: 620px;
+    overflow: hidden;
+  }
+
+  .hero-3d-stage .portrait-img {
+    height: min(62svh, 580px) !important;
+    transform: translate(-51.87%, -44%) !important;
+  }
+
+  .hero-3d-stage .helmet-hud {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.65rem;
+    padding: 12px 14px max(16px, env(safe-area-inset-bottom));
+    perspective: none !important;
+  }
+
+  .hero-3d-stage .helmet-hud .visor-arc {
+    display: none !important;
+  }
+
+  .hero-3d-stage .helmet-hud .hud-panel {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    border-radius: 16px;
+    background: rgba(11, 8, 15, 0.72) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transform: none !important;
+    transition: opacity 0.45s ease, transform 0.45s ease !important;
+  }
+
+  .hero-3d-stage .helmet-hud .hud-panel::before {
+    display: none;
+  }
+
+  /* Slim Top Status Bar: Company · Experience · Projects */
+  .hero-3d-stage .hud-tl {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem !important;
+    border: 1px solid rgba(255, 168, 102, 0.18) !important;
+  }
+
+  .hero-3d-stage .hud-tl .hud-tag {
+    margin: 0 !important;
+    font-size: 0.64rem;
+    white-space: nowrap;
+  }
+
+  .hero-3d-stage .hud-tl .hud-bio {
+    display: none !important;
+  }
+
+  .hero-3d-stage .hud-tl .hud-stats {
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .hero-3d-stage .hud-tl .stat-val {
+    font-size: 0.9rem;
+  }
+
+  .hero-3d-stage .hud-tl .stat-key {
+    font-size: 0.56rem;
+  }
+
+  /* Bottom Roles Card: Pushed cleanly to bottom, never collides! */
+  .hero-3d-stage .hud-bl {
+    margin-top: auto;
+    padding: 0.85rem 1rem !important;
+    text-align: center;
+    border: 1px solid rgba(255, 168, 102, 0.2) !important;
+  }
+
+  .hero-3d-stage .hud-bl .hud-tag {
+    display: none;
+  }
+
+  .hero-3d-stage .hud-role-primary,
+  .hero-3d-stage .hud-role-accent {
+    font-size: clamp(1.04rem, 4.4vw, 1.2rem) !important;
+    line-height: 1.25;
+  }
+
+  .hero-3d-stage .hud-role-accent {
+    margin: 0.15rem 0 0.25rem !important;
+  }
+
+  .hero-3d-stage .hud-role-sub {
+    display: block !important;
+    font-size: 0.72rem !important;
+    line-height: 1.42;
+    color: rgba(235, 228, 236, 0.76);
+  }
+
+  /* Bottom Action Row: Open to Work + Large Thumb-Friendly Social Buttons */
+  .hero-3d-stage .hud-br {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.52rem 0.75rem 0.52rem 0.95rem !important;
+    border: 1px solid rgba(255, 168, 102, 0.22) !important;
+    text-align: left;
+  }
+
+  .hero-3d-stage .hud-br-status {
+    margin: 0 !important;
+    justify-content: flex-start;
+  }
+
+  .hero-3d-stage .hud-open-link {
+    min-height: 38px;
+    font-size: 0.68rem;
+  }
+
+  .hero-3d-stage .hud-tag-sep,
+  .hero-3d-stage .hud-tag-label {
+    display: none;
+  }
+
+  .hero-3d-stage .hud-actions {
+    gap: 0.45rem;
+  }
+
+  .hero-3d-stage .hud-icon-link {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+    font-size: 1.05rem !important;
+  }
 }
 
 @media (max-width: 760px) {
-  .visor-section { padding: 4.2rem 5vw; }
-  .visor-dock { display: none; }
-  .stack-rail { border-radius: 18px; }
-  .insp-main { flex-direction: column; text-align: center; gap: 1.2rem; }
-  .insp-tier { align-self: center; }
-  .insp-pct-row { justify-content: center; }
+  .sections-canvas { overflow-x: clip; }
+  .visor-section { padding: 3.1rem 16px; overflow-x: clip; }
+  .section-head { margin-bottom: 1.75rem; }
+  .mat-typography app-portfolio-sections h2.section-title,
+  app-portfolio-sections .section-title {
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+  }
+  .sub-head {
+    gap: 0.6rem;
+    font-size: 0.96rem;
+    margin-bottom: 1.25rem;
+    &::before, &::after { width: 26px; }
+  }
+
+  /* Equal 6-Slot Thumb-Friendly Floating Bottom Navigation Bar */
+  .visor-dock {
+    top: auto;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 50%;
+    width: calc(100vw - 20px);
+    max-width: 430px;
+    padding: 5px;
+    border-radius: 18px;
+    background: rgba(13, 9, 17, 0.92);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 168, 102, 0.28);
+    box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.95);
+    transform: translate(-50%, 160%);
+
+    &.visible,
+    &:hover {
+      transform: translate(-50%, 0);
+    }
+  }
+
+  .dock-brand,
+  .dock-sep,
+  .dock-telemetry,
+  .dock-bracket,
+  .dock-num {
+    display: none;
+  }
+
+  .dock-channels {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+  }
+
+  .dock-link {
+    min-height: 40px;
+    justify-content: center;
+    padding: 0 2px;
+    border-radius: 12px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  /* Architect Mobile: Clean readable bio + side-by-side stat pills */
+  .architect-left {
+    padding: 1.35rem 1.2rem;
+    border-left-width: 3px;
+  }
+  .mat-typography app-portfolio-sections h3.who-heading,
+  app-portfolio-sections .who-heading {
+    font-size: 1.75rem;
+  }
+  .mat-typography app-portfolio-sections p.bio-text,
+  app-portfolio-sections .bio-text {
+    font-size: 0.95rem;
+    line-height: 1.68;
+  }
+  .architect-right {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+  .arch-stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 1.1rem 1rem;
+    border-right: 1px solid rgba(255, 168, 102, 0.16);
+    border-top: 2px solid var(--accent-top);
+  }
+  .stat-figure {
+    font-size: 1.95rem;
+    min-width: 0;
+  }
+  .arch-stat-title { font-size: 0.9rem; line-height: 1.25; }
+  .arch-stat-sub { font-size: 0.76rem; line-height: 1.42; }
+
+  /* Tech Stack Mobile: Drop tall radar, keep crisp horizontal Spotlight + 2-col dock! */
+  .stack-rail {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+    border-radius: 14px;
+    margin-bottom: 1.1rem;
+    padding: 4px;
+    &::-webkit-scrollbar { display: none; }
+  }
+  .stack-tab {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 0 0.8rem;
+    font-size: 0.7rem;
+  }
+  .stack-radar-wing {
+    display: none !important;
+  }
+  .stack-cockpit {
+    margin-bottom: 1rem;
+  }
+  .stack-inspector-wing {
+    padding: 1rem 1.05rem;
+    gap: 0.75rem;
+    border-right-width: 1px;
+    border-left: 3px solid var(--accent-top);
+  }
+  .insp-topbar { padding-bottom: 0.55rem; }
+  .insp-main {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    gap: 0.95rem;
+  }
+  .insp-gauge { width: 82px; height: 82px; }
+  .insp-icon-well { width: 52px; height: 52px; padding: 0.52rem; border-radius: 14px; }
+  .insp-tier { align-self: flex-start; font-size: 0.56rem; }
+  .mat-typography app-portfolio-sections h3.insp-name,
+  app-portfolio-sections .insp-name {
+    font-size: 1.28rem;
+  }
+  .insp-pct-row { justify-content: flex-start; gap: 0.45rem; }
+  .insp-pct-num { font-size: 1.25rem; }
+  .insp-pct-lbl { font-size: 0.7rem; }
+  .insp-blocks { gap: 0.22rem; margin-top: 0.15rem; }
+  .seg-block { height: 5px; }
   .insp-hint { display: none; }
-  .stack-dock { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .stack-dock.is-filtered .skill-module { width: 100%; flex: 1 1 150px; }
-  .milkyway-stage { height: 450px; }
-  .mw-card { width: 272px; height: 376px; padding: 1.05rem; }
-  .mw-controls { justify-content: center; }
+  .insp-foot { padding-top: 0.6rem; justify-content: flex-end; }
+  .insp-arrow { width: 42px; height: 42px; border-radius: 12px; }
+  .stack-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .stack-dock.is-filtered .skill-module { width: calc(50% - 0.275rem); flex: 1 1 140px; }
+  .skill-module {
+    min-height: 58px;
+    padding: 0.55rem 0.62rem;
+    gap: 0.5rem;
+    border-radius: 13px;
+  }
+  .mod-ring { width: 34px; height: 34px; padding: 2px; }
+  .mod-ring-inner { padding: 5px; }
+  .mod-cat { font-size: 0.5rem; }
+  .mod-name { font-size: 0.74rem; }
+  .mod-pct { font-size: 0.64rem; }
+
+  /* AI Models Mobile */
+  .models-grid { grid-template-columns: 1fr; gap: 1rem; margin-bottom: 2.6rem; }
+  .model-card { padding: 1.25rem 1.15rem; gap: 0.85rem; }
+  .model-title { font-size: 1.1rem; }
+  .model-body { font-size: 0.9rem; line-height: 1.56; }
+
+  /* Selected Work Milky Way Orbit Mobile: Wide, Readable, Thumb-Swipeable */
+  .milkyway-visor { padding: 0.9rem 0.45rem 0.95rem; border-radius: 20px; }
+  .milkyway-stage { height: 392px; }
+  .mw-card {
+    width: min(82vw, 290px);
+    height: 344px;
+    padding: 1rem 1.05rem;
+    gap: 0.62rem;
+  }
+  .stage-img { height: 96px; }
+  .proj-desc { font-size: 0.8rem; -webkit-line-clamp: 3; }
+  .mw-controls { justify-content: center; padding: 0.65rem 0.7rem; gap: 0.65rem; }
+  .mw-ctrl-btn { min-height: 40px; min-width: 40px; }
   .mw-active-readout { width: 100%; justify-content: center; }
-  .models-grid { grid-template-columns: 1fr; }
-  .span-4, .span-5, .span-6, .span-7, .span-8, .span-12 { grid-column: span 12; }
-  .timeline-line { left: 10px; transform: none; }
-  .timeline-row, .timeline-row.right { grid-template-columns: 1fr; padding-left: 34px; .timeline-card { grid-column: 1; } }
+  .mw-active-title { max-width: 155px; }
+  .mw-hint { display: none; }
+
+  /* Career Journey Mobile */
+  .timeline { gap: 1.25rem; }
+  .timeline-line { left: 8px; transform: none; }
+  .timeline-row, .timeline-row.right { grid-template-columns: 1fr; padding-left: 28px; gap: 0; .timeline-card { grid-column: 1; } }
+  .timeline-card { padding: 1.25rem 1.15rem; }
   .timeline-card.timeline-wing-left,
   .timeline-card.timeline-wing-right,
   html.visor-reveal-enabled .timeline-row .timeline-card.timeline-wing-left,
   html.visor-reveal-enabled .timeline-row .timeline-card.timeline-wing-right {
-    transform: none !important;
     clip-path: none !important;
     --visor-open: 1;
+    filter: none !important;
+    transform-origin: center center;
   }
-  .timeline-node { left: 10px; }
-  .contact-slab { flex-wrap: wrap; }
+  html.visor-reveal-enabled .timeline-row:not(.is-visible) .timeline-card.timeline-wing-left,
+  html.visor-reveal-enabled .timeline-row:not(.is-visible) .timeline-card.timeline-wing-right {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985) !important;
+  }
+  html.visor-reveal-enabled .timeline-row.is-visible .timeline-card.timeline-wing-left,
+  html.visor-reveal-enabled .timeline-row.is-visible .timeline-card.timeline-wing-right {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) !important;
+  }
+  .timeline-node { left: 8px; width: 13px; height: 13px; top: 1.55rem; }
+  .exp-role { font-size: 1.12rem; }
+  .exp-about { font-size: 0.88rem; line-height: 1.6; }
+
+  /* Voices Mobile */
+  .voice-speaker-wing { padding: 1.35rem 1.2rem; gap: 0.85rem; }
+  .voice-avatar-stage { width: 102px; height: 102px; }
+  .voice-avatar-ring { width: 76px; height: 76px; }
+  .voice-transcript-wing { padding: 1.35rem 1.2rem; gap: 1rem; }
+  .voice-quote-text { font-size: 1.02rem; line-height: 1.58; }
+
+  /* Contact & Footer Mobile (Clean clearance above floating bottom dock!) */
+  .contact-section { padding-bottom: 5.5rem; }
+  .cta-portal { padding: 1.5rem 1.2rem; gap: 0.85rem; }
+  .social-btn { width: 46px; height: 46px; border-radius: 14px; }
+  .cv-row .action-btn { flex: 1 1 100%; min-height: 44px; justify-content: center; }
+  .contact-slab { flex-wrap: wrap; padding: 1.1rem 1.1rem; }
   .slab-actions { width: 100%; justify-content: flex-end; }
-  .arch-stat-card { flex-direction: column; align-items: flex-start; gap: 0.65rem; }
+  .copy-chip { min-height: 36px; padding: 0 0.8rem; }
+  .slab-launch { width: 38px; height: 38px; }
+  .span-4, .span-5, .span-6, .span-7, .span-8, .span-12 { grid-column: span 12; }
 }
 
 /* =====================================================================

@@ -790,47 +790,12 @@ interface FogPuff {
         }
       }
 
-      /* Tablet / Mobile Clean Layout */
+      /* Tablet / Mobile: Keep 3D Glass Feel Without Crowding */
       @media screen and (max-width: 900px) {
-        .hud-tl,
-        .hud-tr {
+        .hud-tr,
+        .scroll-cue,
+        .hud-email {
           display: none;
-        }
-
-        .hud-panel {
-          width: auto;
-          max-width: 46vw;
-          padding: 0.75rem 0.9rem;
-        }
-
-        .hud-bl {
-          bottom: 18px;
-          left: 14px;
-          transform: none !important;
-        }
-
-        .hud-br {
-          bottom: 18px;
-          right: 14px;
-          transform: none !important;
-        }
-
-        .helmet-hud.active .hud-bl,
-        .helmet-hud.active .hud-br {
-          transform: none;
-        }
-
-        .hud-role-sub,
-        .hud-email,
-        .scroll-cue {
-          display: none;
-        }
-      }
-
-      @media screen and (max-width: 560px) {
-        .hud-role-primary,
-        .hud-role-accent {
-          font-size: 0.95rem;
         }
       }
     `,
