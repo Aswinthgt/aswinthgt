@@ -16,16 +16,19 @@ import {
   EXPERIENCES_DATA,
   PORTFOLIO_PROFILE,
 } from '../data/portfolio.data';
+import { SoundService } from '../services/sound.service';
 
 interface AnimatedLetter {
   pivot: import('three').Group;
   mesh: import('three').Mesh;
+  edgesMat: import('three').LineBasicMaterial;
   targetX: number;
   index: number;
   startDelay: number;
   duration: number;
-  rotXStart: number;
-  rotYStart: number;
+  startZ: number;
+  startRotX: number;
+  startRotY: number;
   landed: boolean;
   fogBurstDone: boolean;
   fogAccum: number;
@@ -55,6 +58,60 @@ interface FogPuff {
       style="--sp: 0">
       <!-- Semantic heading for SEO / Screen Readers -->
       <h1 class="sr-only">{{ name }}</h1>
+
+      <!-- Inside-Helmet Visor Entry Gate (Unlocks Audio + Launches Portfolio at t = 0) -->
+      @if (showEntryGate()) {
+        <div
+          class="entry-gate"
+          [class.is-leaving]="gateLeaving()"
+          (click)="enterExperience(true)"
+          (keydown.enter)="enterExperience(true)"
+          (keydown.space)="enterExperience(true); $event.preventDefault()"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Enter Aswinth GT Portfolio"
+          tabindex="0"
+        >
+          <div class="gate-grid-overlay" aria-hidden="true"></div>
+          <span class="gate-visor-arc arc-t" aria-hidden="true"></span>
+          <span class="gate-visor-arc arc-b" aria-hidden="true"></span>
+
+          <span class="gate-hud-corner tl" aria-hidden="true"></span>
+          <span class="gate-hud-corner tr" aria-hidden="true"></span>
+          <span class="gate-hud-corner bl" aria-hidden="true"></span>
+          <span class="gate-hud-corner br" aria-hidden="true"></span>
+
+          <div class="gate-content">
+            <span class="gate-beacon">
+              <span class="gate-beacon-dot" aria-hidden="true"></span>
+              <span>// AGT · PORTFOLIO</span>
+            </span>
+
+            <span class="gate-brand">AGT</span>
+            <span class="gate-rule" aria-hidden="true"></span>
+
+            <button
+              type="button"
+              class="gate-enter-btn"
+              (click)="enterExperience(true); $event.stopPropagation()"
+            >
+              <span class="gate-btn-sheen" aria-hidden="true"></span>
+              <i class="bi bi-volume-up-fill"></i>
+              <span>Enter Experience</span>
+              <i class="bi bi-arrow-right gate-arrow-icon" aria-hidden="true"></i>
+            </button>
+
+            <p class="gate-sub">Click anywhere to launch with sound</p>
+            <button
+              type="button"
+              class="gate-mute-link"
+              (click)="enterExperience(false); $event.stopPropagation()"
+            >
+              Enter silently
+            </button>
+          </div>
+        </div>
+      }
 
       <!-- Ambient Obsidian + Neon Atmosphere -->
       <div class="obsidian-glow glow-center" aria-hidden="true"></div>
@@ -186,6 +243,16 @@ interface FogPuff {
             <a class="hud-icon-link" [href]="contact.links.wa" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
               <i class="bi bi-whatsapp"></i>
             </a>
+            <button
+              type="button"
+              class="hud-icon-link hud-sound-btn"
+              [class.is-on]="soundEnabled()"
+              (click)="toggleSound()"
+              [attr.aria-label]="soundEnabled() ? 'Mute intro sound' : 'Enable intro sound'"
+              [title]="soundEnabled() ? 'Sound On' : 'Sound Off'"
+            >
+              <i class="bi" [class]="soundEnabled() ? 'bi-volume-up-fill' : 'bi-volume-mute-fill'"></i>
+            </button>
           </div>
         </aside>
 
@@ -808,6 +875,7 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly ngZone = inject(NgZone);
+  private readonly sound = inject(SoundService);
 
   readonly name = PORTFOLIO_PROFILE.name; // "ASWINTH GT"
   readonly contact = CONTACT_DATA;
@@ -842,6 +910,55 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
   readonly parallaxY = signal(0);
   readonly hudTiltX = signal(0);
   readonly hudTiltY = signal(0);
+  readonly soundEnabled = this.sound.soundEnabled;
+
+  // Entry gate stays FALSE (hidden) during SSR, bots & reduced-motion for full SEO scraping!
+  readonly showEntryGate = signal(false);
+  readonly gateLeaving = signal(false);
+  private experienceStarted = false;
+  private gateHideTimer: ReturnType<typeof setTimeout> | null = null;
+  private introLaunchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private introAlreadyPlayed = false;
+
+  enterExperience(withSound: boolean): void {
+    if (this.experienceStarted) return;
+    this.experienceStarted = true;
+
+    // Unlock Web Audio synchronously inside the user's click gesture!
+    this.sound.unlockNow(withSound);
+
+    // Trigger dramatic zoom-through portal animation on the Enter button
+    this.gateLeaving.set(true);
+    if (isPlatformBrowser(this.platformId)) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    // Start the 3D "ASWINTH GT" emergence right as the portal clears so every frame is visible!
+    this.introLaunchTimer = setTimeout(() => {
+      this.introLaunchTimer = null;
+      this.ngZone.runOutsideAngular(() => {
+        this.initRoleScrambleLoop();
+        void this.initThreeScene();
+      });
+    }, 260);
+
+    // Remove the gate & unlock page scroll once the zoom-through dissolves
+    this.gateHideTimer = setTimeout(() => {
+      this.showEntryGate.set(false);
+      this.gateHideTimer = null;
+      if (isPlatformBrowser(this.platformId)) {
+        document.body.classList.remove('gate-locked');
+      }
+    }, 820);
+  }
+
+  toggleSound(): void {
+    const enabled = this.sound.toggle(false);
+    if (enabled && this.introAlreadyPlayed) {
+      this.sound.playPortraitReveal(0.65);
+    }
+  }
 
   scrollDown(): void {
     const target = document.getElementById('about');
@@ -880,18 +997,27 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
+    const skipMotion =
+      navigator.webdriver ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      /bot|crawl|spider|slurp|headless|lighthouse|gptbot|chatgpt|claudebot|perplexity/i.test(
+        navigator.userAgent
+      );
+
+    if (skipMotion) {
       this.showFallback.set(true);
       this.photoRevealed.set(true);
       this.hudRevealed.set(true);
       return;
     }
 
+    // Show interactive visor entry gate so a real click unlocks audio before the intro plays
+    this.showEntryGate.set(true);
+    document.body.classList.add('gate-locked');
+
+    // Keep background mist alive right behind the entry gate
     this.ngZone.runOutsideAngular(() => {
       this.initAmbientFogCanvas();
-      this.initRoleScrambleLoop();
-      void this.initThreeScene();
     });
   }
 
@@ -1383,14 +1509,17 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
 
     fitNameToViewport();
 
-    // Place every letter centered around X = 0, strictly sequential bottom-to-center timing:
-    // A rises & sits in center -> THEN S rises & sits -> THEN W -> I -> N -> T -> H -> (pause) -> G -> T
-    const perLetterDuration = 0.44;
-    const gapBetweenLetters = 0.04;
-    const spacePause = 0.16;
+    // Place every letter centered around X = 0 — clean IMAX Z-axis fog emergence:
+    // Each letter glides forward out of real dark mist (z = -34 -> 0) with heavyweight
+    // ease-out precision, subtle camera dolly weight & soft mist puff (no ring, sparks, or flicker!).
+    const perLetterDuration = 0.78;
+    const staggerBetweenLetters = 0.1;
+    const spacePause = 0.14;
     let cumulativeDelay = 0.18;
 
     const spaceAfterIndex = 6; // after 'H' in "ASWINTH GT"
+
+    const createdEdgeMaterials: Array<import('three').LineBasicMaterial> = [];
 
     tempItems.forEach((item, idx) => {
       const pivot = new THREE.Group();
@@ -1399,14 +1528,20 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       const mesh = new THREE.Mesh(item.geo, letterMaterials);
       const edgesGeo = new THREE.EdgesGeometry(item.geo, 38);
       createdGeometries.push(edgesGeo);
-      const edges = new THREE.LineSegments(edgesGeo, edgeHighlightMaterial);
+      const letterEdgeMat = edgeHighlightMaterial.clone();
+      createdEdgeMaterials.push(letterEdgeMat);
+      const edges = new THREE.LineSegments(edgesGeo, letterEdgeMat);
       mesh.add(edges);
       pivot.add(mesh);
 
-      // Start well below the bottom edge of the viewport
-      pivot.position.set(targetX, startOffsetY, -1.2);
-      pivot.rotation.set(-0.85, idx % 2 === 0 ? -0.45 : 0.45, 0);
-      pivot.scale.setScalar(0.88);
+      const startZ = -34;
+      const startRotX = idx % 2 === 0 ? 0.2 : -0.18;
+      const startRotY = (idx - tempItems.length / 2) * 0.055;
+
+      // Start veiled deep in the dark 3D fog behind the screen plane
+      pivot.position.set(targetX, 0, startZ);
+      pivot.rotation.set(startRotX, startRotY, 0);
+      pivot.scale.setScalar(0.86);
       pivot.visible = false;
 
       nameGroup.add(pivot);
@@ -1414,18 +1549,20 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       letters.push({
         pivot,
         mesh,
+        edgesMat: letterEdgeMat,
         targetX,
         index: idx,
         startDelay: cumulativeDelay,
         duration: perLetterDuration,
-        rotXStart: -0.85,
-        rotYStart: idx % 2 === 0 ? -0.45 : 0.45,
+        startZ,
+        startRotX,
+        startRotY,
         landed: false,
         fogBurstDone: false,
         fogAccum: 0,
       });
 
-      cumulativeDelay += perLetterDuration + gapBetweenLetters;
+      cumulativeDelay += staggerBetweenLetters;
       if (idx === spaceAfterIndex) {
         cumulativeDelay += spacePause;
       }
@@ -1625,6 +1762,7 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
     // Scroll-scrubbed exit / re-entry progress (0 at top -> 1 scrolled past hero)
     let targetScrollP = 0;
     let currentScrollP = 0;
+    let camPunch = 0; // micro cinematic camera dolly impulse on each letter lock
 
     const updateScrollP = () => {
       const h = Math.max(window.innerHeight * 0.85, 1);
@@ -1637,10 +1775,17 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
     const startTimeMs = performance.now();
     let prevTime = 0;
     let photoTriggered = false;
+    let fogSoundPlayed = false;
     const allLettersCompleteAt =
       letters.length > 0
         ? letters[letters.length - 1].startDelay + letters[letters.length - 1].duration
         : 0;
+    // Timing: letters lock -> light fog curtain rises from BOTTOM->TOP while portrait rises TOGETHER!
+    const fogWaveStartAt = allLettersCompleteAt + 0.05;
+    const fogWaveDuration = 1.15;
+    let fogWaveAccum = 0;
+    const portraitTriggerAt = fogWaveStartAt + 0.08; // mist leads by a split-second ahead of shoulders
+    const hudTriggerAt = portraitTriggerAt + 0.58;
 
     const animate = () => {
       if (this.destroyed) return;
@@ -1656,15 +1801,60 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       const clampedSp = currentScrollP < 0.001 ? 0 : currentScrollP > 0.999 ? 1 : currentScrollP;
       this.heroStageRef.nativeElement.style.setProperty('--sp', clampedSp.toFixed(4));
 
-      // Smooth camera pull-back + subtle zoom-fade on 3D letters while scrolling down
-      camera.position.z = 48 + clampedSp * 22;
+      // Smooth camera pull-back + subtle micro weight punch decay
+      camPunch *= Math.pow(0.08, dt);
+      camera.position.z = 48 + clampedSp * 22 + camPunch;
+
+      // LIGHT fog curtain rising smoothly from BOTTOM -> disappears slowly toward TOP alongside portrait!
+      const fwLocal = t - fogWaveStartAt;
+      if (fwLocal >= 0 && !fogSoundPlayed) {
+        fogSoundPlayed = true;
+        if (window.scrollY < window.innerHeight * 0.72) {
+          this.sound.playFogRise();
+        }
+      }
+      if (fwLocal >= 0 && fwLocal <= fogWaveDuration) {
+        const fp = fwLocal / fogWaveDuration;
+        const { visibleWidth: fwW, visibleHeight: fwH } = getFrustumAtZero();
+        fogWaveAccum += dt;
+        if (fogWaveAccum >= 0.05) {
+          fogWaveAccum = 0;
+          const puffsAcross = 5;
+          for (let pk = 0; pk < puffsAcross; pk++) {
+            const lane = pk / (puffsAcross - 1) - 0.5; // -0.5 .. +0.5
+            // Concentrate mist subtly around center where portrait rises, soft out toward sides
+            const centerWeight = 1 - Math.abs(lane) * 0.65;
+            const px = lane * fwW * 0.88 + (Math.random() - 0.5) * fwW * 0.14;
+            const py = -fwH * 0.58 + (Math.random() - 0.5) * fwH * 0.08;
+            const tint =
+              pk % 2 === 0
+                ? smokeSilver.clone().lerp(iceBlueColor, 0.14)
+                : smokeSilver.clone().lerp(goldColor, 0.12);
+            spawnFogPuff(
+              px,
+              py,
+              0.35 + Math.random() * 0.35, // gently rises right in front & around shoulders
+              {
+                vx: (Math.random() - 0.5) * 0.85,
+                vy: 3.1 + Math.random() * 1.45, // smooth steady upward rise bottom -> top
+                vz: -0.18,
+                maxLife: 1.55 + Math.random() * 0.55,
+                startScale: 2.2 + Math.random() * 0.8,
+                endScale: 5.8 + Math.random() * 1.8,
+                peakOpacity: (0.14 + Math.random() * 0.05) * centerWeight * (1 - fp * 0.35),
+                tint,
+              }
+            );
+          }
+        }
+      }
 
       // Smooth pointer inertia
       mouseX += (targetMouseX - mouseX) * 0.055;
       mouseY += (targetMouseY - mouseY) * 0.055;
 
       // Gentle 3D depth parallax for foreground portrait & helmet-visor head-turn tilt
-      if (photoTriggered && t >= allLettersCompleteAt + 1.28) {
+      if (photoTriggered && t >= portraitTriggerAt + 1.15) {
         if (!this.photoSettled()) {
           this.photoSettled.set(true);
         }
@@ -1682,14 +1872,18 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       }
 
       // Trigger Step 3: 4-corner helmet HUD powers on as the portrait rises into place
-      if (photoTriggered && !this.hudRevealed() && t >= allLettersCompleteAt + 0.65) {
+      if (photoTriggered && !this.hudRevealed() && t >= hudTriggerAt) {
         this.hudRevealed.set(true);
       }
 
-      // Trigger Step 2 portrait rise right after the final 'T' locks into center!
-      if (!photoTriggered && t >= allLettersCompleteAt + 0.12) {
+      // Trigger Step 2 portrait rise right after the final one-time power glow peaks!
+      if (!photoTriggered && t >= portraitTriggerAt) {
         photoTriggered = true;
+        this.introAlreadyPlayed = true;
         this.photoRevealed.set(true);
+        if (window.scrollY < window.innerHeight * 0.72) {
+          this.sound.playPortraitReveal();
+        }
 
         // Emit soft rising launch-mist burst from the center bottom as portrait enters
         for (let i = -3; i <= 3; i++) {
@@ -1723,11 +1917,14 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
 
       const tmpWorldPos = new THREE.Vector3();
 
-      // Animate each letter one-by-one from bottom -> exact center with billowing exhaust fog!
+      // Heavyweight IMAX ease-out curve for crisp Z-axis arrival (no cheesy bounce)
+      const easeOutExpoSoft = (x: number): number =>
+        x >= 1 ? 1 : 1 - Math.pow(2, -8.2 * x);
+
+      // Animate each letter emerging from deep dark 3D fog -> locking cleanly at z = 0!
       for (const l of letters) {
         const localT = t - l.startDelay;
         if (localT <= 0) {
-          l.pivot.position.y = startOffsetY;
           l.pivot.visible = false;
           continue;
         }
@@ -1736,74 +1933,60 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
 
         if (localT < l.duration) {
           const p = localT / l.duration;
-          const easedPos = easeOutBackSoft(p);
-          const easedRot = easeOutCubic(p);
+          const eased = easeOutExpoSoft(p);
+          const rotEase = easeOutCubic(p);
 
-          l.pivot.position.y = startOffsetY * (1 - easedPos);
-          l.pivot.position.z = -1.2 * (1 - easedRot);
-          l.pivot.rotation.x = l.rotXStart * (1 - easedRot);
-          l.pivot.rotation.y = l.rotYStart * (1 - easedRot);
-          l.pivot.rotation.z = 0;
-          l.pivot.scale.setScalar(0.88 + 0.12 * easedPos);
+          l.pivot.position.x = l.targetX;
+          l.pivot.position.y = 0;
+          l.pivot.position.z = l.startZ * (1 - eased);
+          l.pivot.rotation.set(
+            l.startRotX * (1 - rotEase),
+            l.startRotY * (1 - rotEase),
+            0
+          );
+          l.pivot.scale.setScalar(0.86 + 0.14 * eased);
 
-          // Emit car-exhaust / launch-fog trail directly below the rising letter!
-          l.fogAccum += dt;
-          if (l.fogAccum >= 0.022 && p < 0.94) {
-            l.fogAccum = 0;
-            l.pivot.getWorldPosition(tmpWorldPos);
-            const emitCount = p < 0.35 ? 2 : 1;
-            for (let k = 0; k < emitCount; k++) {
-              const tint =
-                k === 0
-                  ? smokeSilver.clone().lerp(iceBlueColor, 0.35)
-                  : smokeSilver.clone().lerp(goldColor, 0.25);
-              spawnFogPuff(
-                tmpWorldPos.x + (Math.random() - 0.5) * 0.7 * currentScale,
-                tmpWorldPos.y - 0.85 * currentScale,
-                tmpWorldPos.z - 0.35 + (Math.random() - 0.5) * 0.4,
-                {
-                  vx: (Math.random() - 0.5) * 1.45,
-                  vy: -0.75 - Math.random() * 0.95,
-                  vz: -0.3 - Math.random() * 0.4,
-                  maxLife: 0.95 + Math.random() * 0.55,
-                  startScale: 0.65 + Math.random() * 0.4,
-                  endScale: 3.1 + Math.random() * 1.5,
-                  peakOpacity: 0.28 + Math.random() * 0.12,
-                  tint,
-                }
-              );
-            }
-          }
+          // Clean steady rim highlight as each letter glides out of fog
+          l.edgesMat.opacity = 0.52 + (1 - p) * 0.24;
+          l.edgesMat.color.setHex(0xff9b71);
         } else {
-          // One-shot soft shockwave mist puff fanning left & right when the letter locks into center!
+          // One-shot soft mist puff + subtle micro camera weight punch + harmonic lock sound
           if (!l.fogBurstDone) {
             l.fogBurstDone = true;
+            camPunch = Math.min(camPunch + 0.1, 0.24);
+            if (window.scrollY < window.innerHeight * 0.72) {
+              this.sound.playLetterLock(l.index);
+            }
+            l.pivot.position.set(l.targetX, 0, 0);
             l.pivot.getWorldPosition(tmpWorldPos);
             for (let s = -1; s <= 1; s += 2) {
               for (let k = 0; k < 2; k++) {
                 spawnFogPuff(
                   tmpWorldPos.x + s * 0.25 * currentScale,
-                  tmpWorldPos.y - 0.65 * currentScale,
+                  tmpWorldPos.y + (Math.random() - 0.5) * 0.45 * currentScale,
                   tmpWorldPos.z - 0.25,
                   {
-                    vx: s * (1.2 + Math.random() * 1.1),
-                    vy: -0.25 + (Math.random() - 0.5) * 0.45,
-                    vz: -0.25,
-                    maxLife: 0.85 + Math.random() * 0.45,
+                    vx: s * (1.55 + Math.random() * 1.15),
+                    vy: (Math.random() - 0.5) * 0.75,
+                    vz: -0.35,
+                    maxLife: 0.9 + Math.random() * 0.45,
                     startScale: 0.55,
-                    endScale: 2.8 + Math.random() * 1.1,
-                    peakOpacity: 0.22,
-                    tint: s < 0 ? goldColor.clone().lerp(smokeSilver, 0.55) : arcticCyan.clone().lerp(smokeSilver, 0.55),
+                    endScale: 3.1 + Math.random() * 1.2,
+                    peakOpacity: 0.24,
+                    tint: s < 0 ? goldColor.clone().lerp(smokeSilver, 0.5) : arcticCyan.clone().lerp(smokeSilver, 0.55),
                   }
                 );
               }
             }
           }
 
-          // Landed rock-solid in exact center (no idle wave animation!)
+          // Clean steady signature rim highlight (big sweeping fog wave handles the dramatic finish!)
+          l.edgesMat.opacity = 0.52;
+          l.edgesMat.color.setHex(0xff9b71);
+
+          // Landed rock-solid in exact center (zero idle wave!)
           l.landed = true;
-          l.pivot.position.y = 0;
-          l.pivot.position.z = 0;
+          l.pivot.position.set(l.targetX, 0, 0);
           l.pivot.rotation.set(0, 0, 0);
           l.pivot.scale.setScalar(1);
         }
@@ -1863,6 +2046,7 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       frontMaterial.dispose();
       sideMaterial.dispose();
       edgeHighlightMaterial.dispose();
+      createdEdgeMaterials.forEach((m) => m.dispose());
       metalGradTex.dispose();
       dustMat.dispose();
       smokeTex.dispose();
@@ -1885,6 +2069,17 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
     if (this.scrambleTimeoutId) {
       clearTimeout(this.scrambleTimeoutId);
       this.scrambleTimeoutId = null;
+    }
+    if (this.gateHideTimer) {
+      clearTimeout(this.gateHideTimer);
+      this.gateHideTimer = null;
+    }
+    if (this.introLaunchTimer) {
+      clearTimeout(this.introLaunchTimer);
+      this.introLaunchTimer = null;
+    }
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.remove('gate-locked');
     }
     this.themeObserver?.disconnect();
     this.cleanupFns.forEach((fn) => fn());
