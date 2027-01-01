@@ -3,6 +3,16 @@
   <div class="visor-progress-fill" [style.width.%]="scrollProgress()"></div>
 </div>
 
+<!-- Subtle Book-Page Turn Horizon Sweep (Desktop) -->
+@if (pageTurnDir(); as dir) {
+  <div
+    class="page-turn-wipe"
+    [class.turn-down]="dir === 'down'"
+    [class.turn-up]="dir === 'up'"
+    aria-hidden="true"
+  ></div>
+}
+
 <!-- Inside-Helmet Curved Upper Visor Navigation Bar -->
 <nav class="visor-dock" [class.visible]="showDock()" aria-label="Section navigation">
   <span class="dock-bracket tl" aria-hidden="true"></span>
@@ -42,6 +52,16 @@
 
   <div class="dock-telemetry">
     <span class="dock-pct" aria-hidden="true">{{ scrollProgress().toFixed(0) }}%</span>
+    <button
+      type="button"
+      class="dock-sound-btn"
+      [class.is-on]="soundEnabled()"
+      (click)="toggleSound()"
+      [attr.aria-label]="soundEnabled() ? 'Mute site sound effects' : 'Enable site sound effects'"
+      [title]="soundEnabled() ? 'Sound On' : 'Sound Off'"
+    >
+      <i class="bi" [class]="soundEnabled() ? 'bi-volume-up-fill' : 'bi-volume-mute-fill'"></i>
+    </button>
   </div>
 </nav>
 
@@ -393,7 +413,7 @@
       }
     </div>
 
-    <div class="sub-head visor-reveal">Selected Work</div>
+    <div class="sub-head visor-reveal selected-work-anchor" id="selected-work">Selected Work</div>
     <div
       class="milkyway-visor visor-reveal"
       (mouseenter)="onOrbitHover(true)"
@@ -624,7 +644,12 @@
 
         <div class="voice-quote-wrap">
           <i class="bi bi-quote voice-quote-glyph" aria-hidden="true"></i>
-          <blockquote class="voice-quote-text">{{ testimonial.appreciation }}</blockquote>
+          <div class="write-slot">
+            <blockquote class="voice-quote-text write-ghost" aria-hidden="true">{{ testimonial.appreciation }}</blockquote>
+            <blockquote class="voice-quote-text write-live">
+              {{ typedVoiceQuote() }}@if (voiceTyping()) {<span class="write-caret bio-caret" aria-hidden="true"></span>}
+            </blockquote>
+          </div>
         </div>
 
         <div class="voice-tx-foot">

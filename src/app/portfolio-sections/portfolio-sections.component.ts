@@ -20,6 +20,7 @@ import {
   SKILL_CATEGORIES,
   TESTIMONIAL_DATA,
 } from '../data/portfolio.data';
+import { SoundService } from '../services/sound.service';
 
 export interface EnrichedSkill {
   iconName: string;
@@ -53,6 +54,13 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly ngZone = inject(NgZone);
+  private readonly sound = inject(SoundService);
+
+  readonly soundEnabled = this.sound.soundEnabled;
+
+  toggleSound(): void {
+    this.sound.toggle(true);
+  }
 
   readonly profile = PORTFOLIO_PROFILE;
   readonly about = ABOUT_DATA;
@@ -70,6 +78,13 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
   readonly displayProjectsCount = signal<string>(String(this.projectsTargetNum));
   readonly totalSkillsCount = this.skillCategories.reduce((sum, c) => sum + c.icons.length, 0);
   readonly voiceWaveBars = [36, 68, 52, 92, 74, 100, 64, 88, 48, 72, 34];
+  readonly voiceTypedCount = signal<number>(this.testimonial.appreciation.length);
+  readonly voiceTyping = signal<boolean>(false);
+  readonly typedVoiceQuote = computed(() =>
+    this.testimonial.appreciation.slice(0, this.voiceTypedCount())
+  );
+  private voiceTypingTimerId: ReturnType<typeof setInterval> | null = null;
+  private voiceTypingStarted = false;
   readonly copiedField = signal<'email' | 'phone' | null>(null);
   private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -77,6 +92,11 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
   readonly scrollProgress = signal<number>(0);
   readonly showDock = signal<boolean>(false);
   readonly activeSection = signal<string>('about');
+
+  // Desktop Book-Page Turn State
+  readonly pageTurnDir = signal<'down' | 'up' | null>(null);
+  private turnToPageFn: ((id: string, duration?: number) => void) | null = null;
+  private pageTurnWipeTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Tech Stack Orbital Telemetry Console Data
   readonly gaugeCircumference = 276.46; // 2 * pi * 44
@@ -297,6 +317,7 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
   }
 
   setSkillFilter(title: string): void {
+    const changed = this.activeSkillFilter() !== title;
     this.activeSkillFilter.set(title);
     const list = title === 'All'
       ? this.allSkillsFlat
@@ -308,10 +329,16 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
           : list[0]
       );
     }
+    if (changed) {
+      this.sound.playStackSelect();
+    }
   }
 
   selectSkill(skill: EnrichedSkill): void {
-    this.activeSkill.set(skill);
+    if (this.activeSkill().iconName !== skill.iconName) {
+      this.activeSkill.set(skill);
+      this.sound.playSkillHover(skill.percentage);
+    }
   }
 
   stepSkill(delta: number): void {
@@ -321,7 +348,9 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
     const nextIdx = idx < 0
       ? (delta >= 0 ? 0 : list.length - 1)
       : (idx + delta + list.length) % list.length;
-    this.activeSkill.set(list[nextIdx]);
+    const nextSkill = list[nextIdx];
+    this.activeSkill.set(nextSkill);
+    this.sound.playSkillHover(nextSkill.percentage);
   }
 
   getSkillRingBg(pct: number): string {
@@ -353,6 +382,10 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
 
   scrollToSection(id: string): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    if (this.turnToPageFn && window.innerWidth > 900 && !document.body.classList.contains('gate-locked')) {
+      this.turnToPageFn(id, 680);
+      return;
+    }
     if (id === 'top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -372,6 +405,7 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
     if (!isPlatformBrowser(this.platformId)) return;
     navigator.clipboard?.writeText(value).catch(() => {});
     this.copiedField.set(field);
+    this.sound.playCopyConfirm();
     if (this.copyResetTimer) clearTimeout(this.copyResetTimer);
     this.copyResetTimer = setTimeout(() => {
       this.copiedField.set(null);
@@ -387,6 +421,7 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
     let delta = ((desiredMod - this.orbitTargetAngle) % 360 + 540) % 360 - 180;
     this.orbitTargetAngle += delta;
     this.orbitActiveIndex.set((index + n) % n);
+    this.sound.playOrbitTick();
   }
 
   stepOrbit(deltaSteps: number): void {
@@ -394,10 +429,12 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
     const nextIdx = (this.orbitActiveIndex() + deltaSteps + n) % n;
     this.orbitTargetAngle -= deltaSteps * this.orbitStepDeg;
     this.orbitActiveIndex.set(nextIdx);
+    this.sound.playOrbitTick();
   }
 
   toggleOrbitAuto(): void {
     this.orbitAutoPlay.set(!this.orbitAutoPlay());
+    this.sound.playStackSelect();
   }
 
   onOrbitCardClick(index: number, event: Event): void {
@@ -479,11 +516,18 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
     const idx = ((raw % n) + n) % n;
     if (this.orbitActiveIndex() !== idx) {
       this.orbitActiveIndex.set(idx);
+      const userMoving =
+        this.orbitDragging() ||
+        Math.abs(this.orbitTargetAngle - this.orbitCurrentAngle) > 1.2;
+      if (this.orbitInView && userMoving) {
+        this.sound.playOrbitTick();
+      }
     }
   }
 
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.sound.initAutoUnlock();
 
     const skipMotion =
       navigator.webdriver ||
@@ -494,12 +538,29 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
 
     if (!skipMotion && typeof IntersectionObserver !== 'undefined') {
       document.documentElement.classList.add('visor-reveal-enabled');
+      // Prepare Voices quote hidden for live typewriter reveal when scrolled into view
+      this.voiceTypedCount.set(0);
+      this.voiceTyping.set(false);
       const items = this.el.nativeElement.querySelectorAll('.visor-reveal, .arch-head-anim');
       this.observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-visible');
+              // Play subtle visor slide sound only when the panel is actually visible on screen
+              if (
+                this.sound.isInViewport(entry.target) &&
+                (entry.target.classList.contains('milkyway-visor') ||
+                  entry.target.classList.contains('timeline-row') ||
+                  entry.target.classList.contains('voice-console') ||
+                  entry.target.classList.contains('contact-grid'))
+              ) {
+                this.sound.playVisorOpen();
+              }
+              if (entry.target.classList.contains('voice-console') && !this.voiceTypingStarted) {
+                this.voiceTypingStarted = true;
+                this.startVoiceTyping();
+              }
               this.observer?.unobserve(entry.target);
             }
           }
@@ -522,6 +583,7 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
           (entries) => {
             if (entries.some((e) => e.isIntersecting) && !this.typingStarted) {
               this.typingStarted = true;
+              this.sound.playVisorOpen();
               this.startWritingAnimation();
               this.aboutObserver?.disconnect();
             }
@@ -538,6 +600,7 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
           (entries) => {
             if (entries.some((e) => e.isIntersecting)) {
               this.stackRevealed.set(true);
+              this.sound.playVisorOpen();
               this.stackObserver?.disconnect();
             }
           },
@@ -553,6 +616,7 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
           (entries) => {
             if (entries.some((e) => e.isIntersecting)) {
               this.modelsRevealed.set(true);
+              this.sound.playVisorOpen();
               this.modelsObserver?.disconnect();
             }
           },
@@ -675,6 +739,270 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
       this.cleanupFns.push(() => window.removeEventListener('scroll', onScroll));
+
+      // Desktop Book-Page Turn Controller: strict chapter-to-chapter turn with no mid-heading stops
+      if (!skipMotion) {
+        const pageIds = ['top', 'about', 'stack', 'projects', 'selected-work', 'career', 'voices', 'contact'];
+        let isTurningPage = false;
+        let wheelLockUntil = 0;
+        let pageTurnRaf: number | null = null;
+        let wheelDeltaAccum = 0;
+        let lastWheelEventTs = 0;
+        let lastWheelAbs = 0;
+        let wheelResetTimer: ReturnType<typeof setTimeout> | null = null;
+        let snapAfterBarTimer: ReturnType<typeof setTimeout> | null = null;
+        let lastTurnTs = 0;
+
+        const getMaxScroll = (): number =>
+          Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+
+        const getPageTop = (id: string): number => {
+          if (id === 'top') return 0;
+          const el = document.getElementById(id);
+          if (!el) return 0;
+          const rawTop = el.getBoundingClientRect().top + window.scrollY;
+          const maxScroll = getMaxScroll();
+          // Ensure the final Contact + Footer page shows the full footer credit on standard screens
+          if (id === 'contact') {
+            const remaining = document.documentElement.scrollHeight - rawTop;
+            if (remaining <= window.innerHeight * 1.12) {
+              return maxScroll;
+            }
+          }
+          const offset = id === 'selected-work' ? 76 : 0;
+          return Math.min(Math.max(Math.round(rawTop - offset), 0), maxScroll);
+        };
+
+        const getCurrentPageIndex = (): number => {
+          const y = window.scrollY;
+          const maxScroll = getMaxScroll();
+          if (maxScroll > 0 && y >= maxScroll - 28) {
+            return pageIds.length - 1;
+          }
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < pageIds.length; i++) {
+            const top = getPageTop(pageIds[i]);
+            const d = Math.abs(y - top);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = i;
+            }
+          }
+          return bestIdx;
+        };
+
+        const triggerPageWipe = (dir: 'down' | 'up') => {
+          if (this.pageTurnWipeTimer) clearTimeout(this.pageTurnWipeTimer);
+          this.pageTurnDir.set(null);
+          requestAnimationFrame(() => {
+            this.pageTurnDir.set(dir);
+            this.pageTurnWipeTimer = setTimeout(() => {
+              this.pageTurnDir.set(null);
+            }, 640);
+          });
+        };
+
+        const smoothTurnTo = (targetY: number, duration = 660, showWipe = true) => {
+          if (pageTurnRaf !== null) cancelAnimationFrame(pageTurnRaf);
+          const maxScroll = getMaxScroll();
+          const clampedTarget = Math.min(Math.max(Math.round(targetY), 0), maxScroll);
+          const startY = window.scrollY;
+          const diff = clampedTarget - startY;
+          if (Math.abs(diff) < 3) {
+            isTurningPage = false;
+            return;
+          }
+          if (showWipe && Math.abs(diff) > 120) {
+            triggerPageWipe(diff > 0 ? 'down' : 'up');
+          }
+          isTurningPage = true;
+          lastTurnTs = performance.now();
+          wheelLockUntil = lastTurnTs + duration + 120;
+          const t0 = lastTurnTs;
+
+          // Quintic-feel smooth ease (brisk turn-off, feather-soft settle onto heading)
+          const easeInOutQuart = (x: number) =>
+            x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+
+          const step = (now: number) => {
+            const p = Math.min((now - t0) / duration, 1);
+            window.scrollTo({ top: startY + diff * easeInOutQuart(p), behavior: 'instant' as ScrollBehavior });
+            if (p < 1) {
+              pageTurnRaf = requestAnimationFrame(step);
+            } else {
+              pageTurnRaf = null;
+              isTurningPage = false;
+              onScroll();
+            }
+          };
+          pageTurnRaf = requestAnimationFrame(step);
+        };
+
+        this.turnToPageFn = (id: string, duration = 680) => {
+          smoothTurnTo(getPageTop(id), duration, true);
+        };
+
+        const turnPageBy = (dir: 1 | -1) => {
+          const curIdx = getCurrentPageIndex();
+          const curTop = getPageTop(pageIds[curIdx]);
+          const nextIdx = Math.min(Math.max(curIdx + dir, 0), pageIds.length - 1);
+          const nextTop = getPageTop(pageIds[nextIdx]);
+          const y = window.scrollY;
+          const maxScroll = getMaxScroll();
+
+          // Always allow scrolling to reveal the full footer if Contact overflows a short screen
+          if (dir === 1 && curIdx === pageIds.length - 1) {
+            if (y < maxScroll - 8) {
+              smoothTurnTo(maxScroll, 520, false);
+            }
+            return;
+          }
+
+          // Allow normal scrolling inside a tall chapter (e.g. Tech Stack on short laptops)
+          // before flipping to the next chapter!
+          const curEl = pageIds[curIdx] === 'top' ? null : document.getElementById(pageIds[curIdx]);
+          const nextElTop = curIdx < pageIds.length - 1 ? getPageTop(pageIds[curIdx + 1]) : document.documentElement.scrollHeight;
+          const chapterSpan = Math.max(nextElTop - curTop, window.innerHeight);
+
+          if (dir === 1 && curEl && chapterSpan > window.innerHeight * 1.18) {
+            const remainingBelow = nextElTop - (y + window.innerHeight);
+            if (remainingBelow > 90) {
+              const stepDown = Math.min(y + window.innerHeight * 0.82, nextElTop - window.innerHeight + 16);
+              smoothTurnTo(stepDown, 540, false);
+              return;
+            }
+          }
+          if (dir === -1 && curEl && y - curTop > 120) {
+            smoothTurnTo(curTop, 540, false);
+            return;
+          }
+
+          if (nextIdx !== curIdx || Math.abs(y - nextTop) > 24) {
+            smoothTurnTo(nextTop, 660, true);
+          }
+        };
+
+        const isDesktopPaging = () =>
+          window.innerWidth > 900 && !document.body.classList.contains('gate-locked');
+
+        const onWheel = (e: WheelEvent) => {
+          if (!isDesktopPaging()) return;
+          if (e.ctrlKey || e.metaKey) return; // keep browser zoom
+          if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // keep horizontal scrolling
+
+          // Prevent native jerky half-scroll during wheel gestures
+          e.preventDefault();
+          if (snapAfterBarTimer) {
+            clearTimeout(snapAfterBarTimer);
+            snapAfterBarTimer = null;
+          }
+
+          const now = performance.now();
+          const dt = now - lastWheelEventTs;
+          const absDelta = Math.abs(e.deltaY);
+          lastWheelEventTs = now;
+
+          // Ignore decaying trackpad inertia tail from the previous swipe unless a crisp new flick arrives
+          const isInertiaTail = dt < 95 && absDelta <= lastWheelAbs * 1.15 && now - lastTurnTs < 1200;
+          lastWheelAbs = absDelta;
+          if (isTurningPage || now < wheelLockUntil || isInertiaTail) return;
+
+          wheelDeltaAccum += e.deltaY;
+          if (wheelResetTimer) clearTimeout(wheelResetTimer);
+          wheelResetTimer = setTimeout(() => {
+            wheelDeltaAccum = 0;
+          }, 120);
+
+          if (Math.abs(wheelDeltaAccum) >= 14) {
+            const dir: 1 | -1 = wheelDeltaAccum > 0 ? 1 : -1;
+            wheelDeltaAccum = 0;
+            turnPageBy(dir);
+          }
+        };
+
+        const onKeyDown = (e: KeyboardEvent) => {
+          if (!isDesktopPaging()) return;
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('input, textarea, select, [contenteditable], .milkyway-visor, .stack-inspector-wing')) {
+            return;
+          }
+          if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
+            e.preventDefault();
+            if (!isTurningPage) turnPageBy(1);
+          } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
+            e.preventDefault();
+            if (!isTurningPage) turnPageBy(-1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            smoothTurnTo(0, 720, true);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            smoothTurnTo(getMaxScroll(), 720, true);
+          }
+        };
+
+        // Never leave the user stuck between two headings after dragging the scrollbar!
+        const settleNearestPage = () => {
+          if (!isDesktopPaging() || isTurningPage) return;
+          if (performance.now() - lastTurnTs < 850) return;
+          const y = window.scrollY;
+          const maxScroll = getMaxScroll();
+          // Keep footer completely reachable when scrollbar is dropped near bottom
+          if (y >= maxScroll - 36) {
+            return;
+          }
+          const curIdx = getCurrentPageIndex();
+          const targetTop = getPageTop(pageIds[curIdx]);
+          const nextElTop = curIdx < pageIds.length - 1 ? getPageTop(pageIds[curIdx + 1]) : maxScroll;
+          const chapterSpan = Math.max(nextElTop - targetTop, window.innerHeight);
+
+          // If dropped safely inside a tall section's body (>1.18x viewport), leave it alone
+          if (
+            chapterSpan > window.innerHeight * 1.18 &&
+            y > targetTop + window.innerHeight * 0.16 &&
+            y < nextElTop - window.innerHeight * 0.65
+          ) {
+            return;
+          }
+
+          const gap = Math.abs(y - targetTop);
+          if (gap > 14) {
+            smoothTurnTo(targetTop, 420, false);
+          }
+        };
+
+        const onBarScrollEnd = () => {
+          if (!isDesktopPaging() || isTurningPage) return;
+          if (performance.now() - lastTurnTs < 850) return;
+          if (snapAfterBarTimer) clearTimeout(snapAfterBarTimer);
+          snapAfterBarTimer = setTimeout(settleNearestPage, 160);
+        };
+
+        const onNativeScrollEnd = () => {
+          if (snapAfterBarTimer) {
+            clearTimeout(snapAfterBarTimer);
+            snapAfterBarTimer = null;
+          }
+          settleNearestPage();
+        };
+
+        window.addEventListener('wheel', onWheel, { passive: false });
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('scroll', onBarScrollEnd, { passive: true });
+        window.addEventListener('scrollend', onNativeScrollEnd as EventListener, { passive: true });
+        this.cleanupFns.push(() => {
+          this.turnToPageFn = null;
+          window.removeEventListener('wheel', onWheel);
+          window.removeEventListener('keydown', onKeyDown);
+          window.removeEventListener('scroll', onBarScrollEnd);
+          window.removeEventListener('scrollend', onNativeScrollEnd as EventListener);
+          if (pageTurnRaf !== null) cancelAnimationFrame(pageTurnRaf);
+          if (wheelResetTimer) clearTimeout(wheelResetTimer);
+          if (snapAfterBarTimer) clearTimeout(snapAfterBarTimer);
+          if (this.pageTurnWipeTimer) clearTimeout(this.pageTurnWipeTimer);
+        });
+      }
     });
   }
 
@@ -686,19 +1014,30 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
 
     const headingLen = this.fullWhoHeading.length;
     const bioLen = this.totalBioLength;
+    const flatBio = this.bioSegments.map((s) => s.text).join('');
+    const aboutLeftEl = this.el.nativeElement.querySelector('.architect-left');
 
-    // 1. Write "Who I'm" cleanly
+    // 1. Write "Who I'm" cleanly with keystroke sound ONLY while visible on screen
     this.typingTimerId = setInterval(() => {
       const next = this.whoTypedCount() + 1;
       if (next <= headingLen) {
         this.whoTypedCount.set(next);
+        const ch = this.fullWhoHeading[next - 1];
+        if (ch && ch !== ' ' && this.sound.isInViewport(aboutLeftEl)) {
+          this.sound.playTypeTick(true);
+        }
       } else {
         if (this.typingTimerId) clearInterval(this.typingTimerId);
         // 2. Smoothly write the full bio (2 chars/tick at 18ms -> crisp natural pace)
         this.typingStage.set('bio');
         this.typingTimerId = setInterval(() => {
-          const nextBio = Math.min(this.bioTypedCount() + 2, bioLen);
+          const prevBio = this.bioTypedCount();
+          const nextBio = Math.min(prevBio + 2, bioLen);
           this.bioTypedCount.set(nextBio);
+          const slice = flatBio.slice(prevBio, nextBio);
+          if (/\S/.test(slice) && this.sound.isInViewport(aboutLeftEl)) {
+            this.sound.playTypeTick(false);
+          }
           if (nextBio >= bioLen) {
             if (this.typingTimerId) {
               clearInterval(this.typingTimerId);
@@ -709,6 +1048,32 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
         }, 18);
       }
     }, 65);
+  }
+
+  private startVoiceTyping(): void {
+    const full = this.testimonial.appreciation;
+    const total = full.length;
+    const voiceEl = this.el.nativeElement.querySelector('.voice-console');
+    this.voiceTyping.set(true);
+
+    this.voiceTypingTimerId = setInterval(() => {
+      const prev = this.voiceTypedCount();
+      const next = Math.min(prev + 2, total);
+      this.voiceTypedCount.set(next);
+
+      const slice = full.slice(prev, next);
+      if (/\S/.test(slice) && this.sound.isInViewport(voiceEl)) {
+        this.sound.playTypeTick(false);
+      }
+
+      if (next >= total) {
+        if (this.voiceTypingTimerId) {
+          clearInterval(this.voiceTypingTimerId);
+          this.voiceTypingTimerId = null;
+        }
+        this.voiceTyping.set(false);
+      }
+    }, 22);
   }
 
   private startStatCounters(): void {
@@ -755,6 +1120,10 @@ export class PortfolioSectionsComponent implements AfterViewInit, OnDestroy {
     if (this.typingTimerId) {
       clearInterval(this.typingTimerId);
       this.typingTimerId = null;
+    }
+    if (this.voiceTypingTimerId) {
+      clearInterval(this.voiceTypingTimerId);
+      this.voiceTypingTimerId = null;
     }
     if (this.counterRafId !== null) {
       cancelAnimationFrame(this.counterRafId);
